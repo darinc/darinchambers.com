@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TerminalOutput } from '../../src/components/TerminalOutput';
-import { InlineRenderer } from '../../src/utils/markdown/InlineRenderer';
+import { MarkdownService } from '../../src/utils/MarkdownService';
 import { sanitizeHtml } from '../../src/utils/sanitizeHtml';
 
 describe('XSS Protection Security Tests', () => {
@@ -126,47 +126,42 @@ describe('XSS Protection Security Tests', () => {
     });
   });
 
-  describe('Markdown rendering XSS protection', () => {
-    it('should escape HTML in plain text', () => {
-      const malicious = '<script>alert("XSS")</script>';
-      const rendered = InlineRenderer.render(malicious);
-      expect(rendered).not.toContain('<script>');
-      expect(rendered).toContain('&lt;script&gt;');
+  describe('Markdown rendering XSS protection (marked + sanitize pipeline)', () => {
+    // `marked` passes raw HTML through by design; DOMPurify is the layer that
+    // neutralizes it. These tests assert on the sanitized, end-to-end output —
+    // the HTML that actually reaches the DOM.
+    const renderSafely = (markdown: string): string =>
+      sanitizeHtml(MarkdownService.render(markdown));
+
+    it('should neutralize script tags in plain text', () => {
+      const safe = renderSafely('<script>alert("XSS")</script>');
+      expect(safe).not.toContain('<script>');
+      expect(safe).not.toContain('alert');
     });
 
-    it('should escape HTML in bold text', () => {
-      const malicious = '**<script>alert(1)</script>**';
-      const rendered = InlineRenderer.render(malicious);
-      expect(rendered).not.toContain('<script>');
-      expect(rendered).toContain('&lt;script&gt;');
+    it('should neutralize script tags nested in emphasis', () => {
+      const safe = renderSafely('**<script>alert(1)</script>**');
+      expect(safe).not.toContain('<script>');
+      expect(safe).not.toContain('alert');
     });
 
-    it('should escape HTML in italic text', () => {
-      const malicious = '*<img onerror="alert(1)" src="x">*';
-      const rendered = InlineRenderer.render(malicious);
-      // The dangerous characters should be escaped
-      expect(rendered).toContain('&lt;img');
-      expect(rendered).toContain('&quot;');
-      // Even if "onerror" appears as text, it's escaped and safe
-      expect(rendered).not.toContain('<img');
+    it('should strip event handlers from img tags', () => {
+      const safe = renderSafely('<img src=x onerror="alert(1)">');
+      expect(safe).not.toContain('onerror');
+      expect(safe).not.toContain('alert');
     });
 
-    it('should escape HTML in inline code', () => {
-      const malicious = '`<script>alert(1)</script>`';
-      const rendered = InlineRenderer.render(malicious);
-      expect(rendered).toContain('&lt;script&gt;');
+    it('should escape HTML inside inline code spans', () => {
+      // marked escapes the contents of code spans itself, before sanitization.
+      const safe = renderSafely('`<script>alert(1)</script>`');
+      expect(safe).toContain('&lt;script&gt;');
+      expect(safe).not.toContain('<script>');
     });
 
-    it('should handle javascript: protocol in links', () => {
-      const malicious = '[Click me](javascript:alert(1))';
-      const rendered = InlineRenderer.render(malicious);
-      // The link should be rendered but markdown link syntax will be processed
-      expect(rendered).toContain('Click me');
-      // The link will be rendered as <a href="javascript:alert(1)">
-      // but DOMPurify will remove the javascript: protocol when sanitized
-      // InlineRenderer itself doesn't process markdown links, it only escapes HTML
-      // So the actual protection happens in DOMPurify layer
-      expect(rendered).toContain('<a href=');
+    it('should strip javascript: protocol from links', () => {
+      const safe = renderSafely('[Click me](javascript:alert(1))');
+      expect(safe).toContain('Click me');
+      expect(safe).not.toContain('javascript:');
     });
   });
 
@@ -215,18 +210,18 @@ describe('XSS Protection Security Tests', () => {
   });
 
   describe('Defense-in-depth: Multiple layers', () => {
-    it('should escape HTML at markdown parsing AND sanitize before innerHTML', () => {
+    it('should neutralize script through the markdown render + sanitize pipeline', () => {
       const malicious = '<script>alert("XSS")</script>';
 
-      // Layer 1: Markdown escaping
-      const escaped = InlineRenderer.render(malicious);
-      expect(escaped).toContain('&lt;script&gt;');
+      // Layer 1: marked renders markdown to HTML but passes raw HTML through
+      // unchanged (it is not a sanitizer).
+      const rendered = MarkdownService.render(malicious);
 
-      // Layer 2: DOMPurify sanitization
-      const sanitized = sanitizeHtml(escaped);
+      // Layer 2: DOMPurify is the backstop that removes the dangerous markup
+      // before it can reach innerHTML.
+      const sanitized = sanitizeHtml(rendered);
       expect(sanitized).not.toContain('<script>');
-
-      // Both layers should prevent XSS
+      expect(sanitized).not.toContain('alert');
     });
 
     it('should handle double-encoded attacks', () => {

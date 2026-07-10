@@ -67,7 +67,7 @@ pnpm test -- --grep "CommandParser"
 
 1. **Command Pattern**: Each terminal command implements the `Command` interface with `name`, `description`, and `execute()` method
 2. **Dependency Injection**: Components receive dependencies via constructor injection
-3. **Chain of Responsibility**: Markdown parsing uses specialized handlers for different element types
+3. **Adapter Pattern**: `MarkedAdapter` wraps the `marked` library behind the stable `MarkdownService` API
 4. **Virtual File System**: Hierarchical tree structure with Map-based storage for O(1) lookups
 
 ### Key Components
@@ -153,7 +153,7 @@ src/
 ├── games/             # Interactive games (Polar Tetris: engine, sound, high score)
 ├── utils/             # Utilities
 │   ├── fs/           # Virtual file system (FileSystemService, FileSystemInitializer)
-│   ├── markdown/     # Markdown parsing (MarkdownParser, handlers)
+│   ├── markdown/     # Frontmatter parsing + HTML escaping (shared by MarkedAdapter)
 │   └── screensaver/  # Screensaver system (ScreensaverManager, ActivityMonitor)
 ├── styles/            # CSS
 ├── types/             # TypeScript interfaces
