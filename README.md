@@ -24,7 +24,7 @@ Try it out: https://darinchambers.com
 ### Prerequisites
 
 - Node.js 20.x or higher
-- pnpm 10.x or higher
+- pnpm 11.x (pinned via the `packageManager` field; run `corepack enable` to auto-provision)
 
 ### Installation
 
