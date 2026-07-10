@@ -56,7 +56,7 @@ pnpm lint                # Run linter
 
 **Core**: `help`, `clear`, `history`, `date`, `echo`, `whoami`, `alias`, `unalias`, `env`, `export`
 
-**Content**: `about`, `portfolio`, `blog`, `contact`, `skills`, `games`
+**Content**: `about`, `portfolio`, `blog`, `contact`, `games`
 
 **File System**: `ls`, `cd`, `pwd`, `cat`, `tree`, `render`
 

@@ -348,7 +348,6 @@ const navigation = new Navigation(navLinksElement, (command: string) => {
     notes: '/notes',
     contact: '/contact',
     games: '/games',
-    skills: '/skills',
     settings: '/settings',
     help: '/help',
   };
