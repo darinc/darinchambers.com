@@ -233,13 +233,13 @@ import { MarkdownService } from './utils/MarkdownService';
 
 Blog posts use a specific naming convention:
 
-**Format:** `YYYY-MM-DD-NN-slug.md`
+**Format:** `YYYY-MM-DD-slug.md` (with an optional `-NN` sequence: `YYYY-MM-DD-NN-slug.md`)
 
 - `YYYY-MM-DD`: Publication date (ISO 8601)
-- `NN`: Two-digit sequence number (01, 02, etc.) for ordering posts on the same day
+- `NN` (optional): Two-digit sequence number (01, 02, etc.) for ordering multiple posts on the same day. The slug regex in `src/utils/frontmatter.ts` treats it as optional, and most existing posts omit it.
 - `slug`: URL-friendly identifier (lowercase, hyphens)
 
-**Example:** `2025-11-07-01-building-this-site.md`
+**Example:** `2025-11-15-we-trick-rocks-into-thinking.md` (or, with a sequence, `2025-09-20-01-building-a-minimal-production-graph-library.md`)
 
 **Frontmatter:**
 
@@ -247,15 +247,15 @@ Blog posts use a specific naming convention:
 ---
 title: 'Post Title'
 date: '2025-11-07'
-tags: ['AI', 'Web-Development', 'Developer-Experience']
+tags: ['ai', 'web-development', 'developer-experience']
 summary: 'Brief description (1-2 sentences)'
 ---
 ```
 
 **Tag conventions:**
 
-- Multi-word tags: Use hyphens (`Web-Development`, `Developer-Experience`)
-- Single-word tags: No modification (`AI`, `TypeScript`)
+- Tags are lowercase; multi-word tags use hyphens (`web-development`, `developer-experience`, `ai-engineering`)
+- Single-word tags are plain lowercase (`ai`, `testing`, `terminal`)
 
 Posts are sorted by filename in reverse order (newest first).
 
@@ -269,12 +269,16 @@ Posts are sorted by filename in reverse order (newest first).
 ---
 id: project-slug
 title: 'Project Title'
+summary: 'One or two sentences framing the challenge and the outcome.'
 technologies: ['Tech1', 'Tech2']
 impact: 'Brief impact statement'
-year: '2020-2023'
+year: '2018-2022'
+order: 1
 tags: ['tag1', 'tag2']
 ---
 ```
+
+**Required vs optional** (source of truth: `isPortfolioFrontmatter` in `src/utils/PortfolioParser.ts`): `id`, `title`, `summary`, `technologies` (string array), `year` (string, may be a range like `'2018-2022'`), and `order` (number, controls ascending sort and display numbering) are all **required**; `impact` and `tags` are optional. A file whose frontmatter fails validation throws at runtime and is skipped by `scripts/prerender.js`.
 
 ## Code Style and Best Practices
 
@@ -370,11 +374,11 @@ The screensaver system activates after a configurable period of inactivity:
 
 ### Modifying the Virtual File System
 
-The virtual file system is initialized in `FileSystemInitializer.createDefaultStructure()`. To add new files:
+The virtual file system is initialized in `FileSystemInitializer.createDefaultStructure()`.
 
-1. Add content files to `src/content/`
-2. Update `FileSystemInitializer.ts` to include them in the tree
-3. For lazy-loaded content (blog/portfolio), add import statements
+**Adding blog posts, portfolio projects, or root content is zero-wiring.** These directories are auto-discovered via Vite's `import.meta.glob` (see `loadBlogFiles`/`loadPortfolioFiles`/`loadPostFiles` in `src/utils/fs/FileSystemInitializer.ts`), so dropping a `.md` file into `src/content/blog/` or `src/content/portfolio/` is the entire step — no `FileSystemInitializer.ts` edit and no import statement. `scripts/prerender.js` independently re-discovers the same files by reading those directories at build time, so prerendered routes pick up new content automatically too.
+
+Editing `FileSystemInitializer.ts` is only needed to add **new top-level structural files or directories** (e.g., a brand-new folder in the tree), not for content that lives under the auto-discovered `src/content/` subdirectories.
 
 ## Git Workflow
 

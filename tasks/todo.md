@@ -1,3 +1,60 @@
+# Plan: Content pipeline — doc truth-up + AI content-partner skills (2026-07-10)
+
+Plan approved by owner. Fable plans/verifies; Opus 4.8 agents implement.
+
+## Workstream A — docs + dead-code fixes (prereq for AI authoring)
+
+- [x] **A1.** CLAUDE.md "Adding Portfolio Projects": fix frontmatter example to match
+      `PortfolioParser.isPortfolioFrontmatter` — required: `id, title, summary,
+    technologies, year, order (number)`; optional: `impact, tags`. Model it on
+      `src/content/portfolio/hypergrowing-a-unicorn.md`.
+- [x] **A2.** (+A2b: blog filename NN-optional + lowercase tag convention truth-up)
+      CLAUDE.md "Modifying the Virtual File System" (~L373-377): correct to
+      `import.meta.glob` reality — dropping a `.md` into `src/content/blog|portfolio`
+      is the entire wiring step; no FileSystemInitializer edit, no import statements.
+      (Leave "Adding a New Command" step 3 alone — /usr/bin entries are still manual.)
+- [x] **A3.** README.md L59: remove nonexistent `skills` from Content commands list.
+- [x] **A4.** src/main.ts (~L351): remove dead `skills: '/skills'` from commandToPath.
+      (grep confirmed no other src/tests references)
+- [x] **A5.** `pnpm validate` green.
+
+## Workstream B — AI content-partner skills
+
+- [x] **B1.** `.claude/skills/new-post/SKILL.md` — interview → draft in owner's voice
+      (read existing posts as style reference) → validated frontmatter → correctly
+      named file → preview/build reminder. Covers blog AND portfolio.
+- [x] **B2.** `.claude/skills/mine-career/SKILL.md` — structured career-mining interview
+      → append ideas to `tasks/content-ideas.md` backlog (hook + format + raw notes).
+- [x] **B3.** Seed `tasks/content-ideas.md` with format header + one example entry.
+      (Fable verified B1-B3: frontmatter contracts match BlogParser/PortfolioParser;
+      line-based-parser constraint captured; example entry clearly marked.)
+
+## Verification (Fable)
+
+- [x] **V1.** Diff review of all changes.
+- [x] **V2.** `pnpm validate` (type-check, lint, format, 1900+ tests).
+- [x] **V3.** Skill dry-read: frontmatter contracts in skills match parsers exactly.
+
+## Review
+
+All items complete 2026-07-10. Two Opus 4.8 agents implemented (docs/dead-code;
+skills), Fable verified: diff review clean, frontmatter contracts in both skills
+match BlogParser/PortfolioParser exactly, `pnpm validate` green (1999 tests / 93
+files). Bonus catch by the skills agent: the frontmatter parser is line-based
+(inline arrays only) — constraint now embedded in /new-post.
+
+**Env finding — RESOLVED 2026-07-10, PR #8 (`chore/pnpm-11`, commit d2af964):**
+local pnpm is now v11.10, which no longer reads `pnpm.onlyBuiltDependencies` from
+package.json — native build scripts (esbuild, unrs-resolver) were silently skipped.
+Owner chose to standardize on pnpm 11 everywhere with a single source of truth:
+`packageManager: pnpm@11.10.0` in package.json, `allowBuilds` moved to
+`pnpm-workspace.yaml`, and `version: 10` dropped from both workflows (action-setup
+derives it from packageManager). Verified on the real CI runner (run 29093812072):
+resolved v11.10.0, zero ignored-builds warnings, pipeline green 2m45s. Lockfile
+unchanged (9.0). **PR #8 awaiting owner merge** (merge triggers gated prod deploy).
+
+---
+
 # Plan: Repository Health Roadmap (Deep Review 2026-06-13)
 
 Deep review across architecture, tests, build/deploy/SEO, and security/a11y.
