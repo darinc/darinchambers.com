@@ -1,13 +1,13 @@
-import { config } from '../config';
-import { MarkdownRenderer } from './MarkdownRenderer';
 import { MarkedAdapter } from './MarkedAdapter';
 
 /**
- * Unified markdown rendering service with feature flag support
+ * Unified markdown rendering service.
  *
- * This service provides a single entry point for markdown rendering while supporting
- * multiple backend implementations. The active renderer is determined by the
- * config.features.useMarkedRenderer flag.
+ * A single entry point for markdown rendering across the app. Rendering is
+ * delegated to the `marked` library via {@link MarkedAdapter}, with frontmatter
+ * handled by the shared `FrontmatterParser`. Output is wrapped in a
+ * `markdown-output` div and is always sanitized downstream (DOMPurify) before it
+ * reaches `innerHTML`.
  *
  * Usage:
  * ```typescript
@@ -15,26 +15,16 @@ import { MarkedAdapter } from './MarkedAdapter';
  *
  * const html = MarkdownService.render(markdown, true);
  * ```
- *
- * To switch renderers, toggle the flag in src/config.ts:
- * - config.features.useMarkedRenderer = false → Custom MarkdownRenderer (default)
- * - config.features.useMarkedRenderer = true → Marked library via MarkedAdapter
  */
 export class MarkdownService {
   /**
-   * Render markdown to HTML using the configured renderer
+   * Render markdown to HTML.
    *
    * @param markdown - The markdown content to render
    * @param renderFrontmatter - Whether to parse and render YAML frontmatter (default: false)
-   * @returns HTML string wrapped in markdown-output div
+   * @returns HTML string wrapped in a markdown-output div
    */
   static render(markdown: string, renderFrontmatter = false): string {
-    if (config.features.useMarkedRenderer) {
-      // Use marked library for rendering
-      return MarkedAdapter.render(markdown, renderFrontmatter);
-    }
-
-    // Use custom markdown renderer (default)
-    return MarkdownRenderer.render(markdown, renderFrontmatter);
+    return MarkedAdapter.render(markdown, renderFrontmatter);
   }
 }

@@ -2,16 +2,16 @@ import { marked } from 'marked';
 import { FrontmatterParser } from './markdown/FrontmatterParser';
 
 /**
- * Adapter for the Marked library to match MarkdownRenderer API
+ * Adapter that wraps the `marked` library behind the app's markdown API.
  *
- * This adapter wraps the marked library to provide the same interface as our custom
- * MarkdownRenderer, allowing seamless switching between implementations via feature flag.
+ * This is the single markdown backend, reached via {@link MarkdownService}.
+ * Output is always sanitized downstream (DOMPurify) before it reaches `innerHTML`.
  *
  * Key features:
  * - Synchronous rendering using marked.parse()
- * - Frontmatter support via FrontmatterParser (reused from custom implementation)
- * - Wrapped output in <div class="markdown-output"> for consistency
- * - CommonMark compliant parsing via marked library
+ * - Frontmatter support via FrontmatterParser
+ * - Wrapped output in <div class="markdown-output"> for consistent styling
+ * - CommonMark-compliant parsing via the marked library
  */
 export class MarkedAdapter {
   /**
@@ -25,7 +25,7 @@ export class MarkedAdapter {
     let content = markdown;
     let frontmatterHtml = '';
 
-    // Handle frontmatter using our existing parser
+    // Handle frontmatter using the shared parser
     if (renderFrontmatter) {
       const parsed = FrontmatterParser.parse(markdown);
       content = parsed.content;
@@ -38,7 +38,7 @@ export class MarkedAdapter {
     // Use marked's synchronous parse method
     const contentHtml = marked.parse(content) as string;
 
-    // Wrap in div to match MarkdownRenderer behavior
+    // Wrap in a div so downstream styling and sanitization have a stable root.
     return `<div class="markdown-output">${frontmatterHtml}${contentHtml}</div>`;
   }
 }

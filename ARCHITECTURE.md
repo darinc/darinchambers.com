@@ -153,33 +153,31 @@ constructor(
 - Clear dependency graph
 - Flexible component composition
 
-### 3. Chain of Responsibility ✅
+### 3. Adapter Pattern ✅
 
-**Purpose**: Process markdown line-by-line with specialized handlers
+**Purpose**: Wrap the third-party `marked` library behind a stable, app-owned API
 
-**Implementation**: `src/utils/markdown/MarkdownParser.ts`
+**Implementation**: `src/utils/MarkedAdapter.ts` (exposed via `src/utils/MarkdownService.ts`)
 
 ```typescript
-this.handlers = [
-  new CodeBlockHandler(),
-  new HeaderHandler(),
-  new ListHandler(),
-  new EmptyLineHandler(),
-  new ParagraphHandler(), // Fallback
-];
+export class MarkedAdapter {
+  static render(markdown: string, renderFrontmatter = false): string {
+    // Delegate body rendering to marked; frontmatter to FrontmatterParser.
+  }
+}
 ```
 
 **Benefits**:
 
-- Each handler focuses on one markdown element type
-- Easy to add new markdown features
-- Clear fallback behavior
+- Consumers depend on `MarkdownService.render()`, not on `marked` directly
+- The markdown engine can be swapped without touching call sites
+- Frontmatter handling stays shared across renderers
 
 ### 4. Strategy Pattern ✅
 
-**Purpose**: Swap behavior dynamically (themes, rendering modes)
+**Purpose**: Swap behavior dynamically (e.g. themes)
 
-**Implementation**: Theme system, markdown rendering options
+**Implementation**: Theme system (`ThemeManager`)
 
 ```typescript
 class ThemeManager {
