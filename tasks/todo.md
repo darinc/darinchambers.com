@@ -1,3 +1,45 @@
+# Plan: README polish to awesome-README standards (2026-07-10)
+
+Owner choices: static screenshot hero; polished-minimal style (professional,
+near-zero emoji, matches the terminal aesthetic). Fable plans/verifies;
+Opus 4.8 agents implement.
+
+- [x] **R1. Fact audit** (Opus agent) — DONE. Key findings: 42 commands correct
+      but README lists only 29 and miscategorizes `render`; tests actually
+      1,925/91 files (README said 1,000+/50+); LICENSE linked but MISSING;
+      `pnpm audit --prod` NOT clean (dompurify GHSA-cmwh-pvxp-8882, fix >=3.4.11);
+      bundle ~130KB total gzip; API.md+GUIDE.md exist unlinked.
+- [x] **R2. Screenshot hero** (Opus agent) — DONE. 1280x800 PNG at
+      `docs/assets/terminal-screenshot.png` (banner + ls + about + prompt),
+      Fable visually verified.
+- [x] **R2b. Pre-fixes** (folded into R3 agent) — MIT LICENSE added
+      (Copyright 2025-2026); dompurify ^3.4.10→^3.4.11, `pnpm audit --prod`
+      now clean.
+- [x] **R3. README rewrite** (Opus agent) — DONE. Centered hero + screenshot,
+      4 real badges (CI/Deploy workflow badges, dynamic shields version, MIT),
+      ToC, Features, Built With, full 42-command table (correct categories),
+      Try These showcase, Node wording fixed ("20+ (CI tests on 22)"),
+      stats corrected (1,900+ tests / 90+ files), API.md linked (GUIDE.md
+      skipped — internal vision doc), bundle phrasing kept compatible with
+      scripts/update-docs.js regex (script re-ran clean, wrote ~125KB).
+- [x] **R4. Verify** (Fable) — diff reviewed; caught + fixed one agent miss:
+      showcase used `cat about.md | render` but virtual home has `about.txt`
+      (plain text) — swapped both occurrences to `cat CHANGELOG.md | render`
+      (real markdown in ~). Badges curl 200, links resolve, ToC anchors match,
+      `pnpm validate` green (91 files, 1925 passed / 6 skipped).
+
+## Review
+
+Complete 2026-07-10, uncommitted. Three Opus agents (audit, screenshot,
+rewrite); Fable planned + verified. README now: verified-true stats only,
+live CI/Deploy/version badges (no more hardcoded/fake ones), hero screenshot
+at docs/assets/terminal-screenshot.png, complete command table, working
+examples. Side fixes: LICENSE file (was a dead link), dompurify advisory
+GHSA-cmwh-pvxp-8882 patched. Lesson captured: agents citing docs (CLAUDE.md
+said about.md) must be cross-checked against runtime reality (about.txt).
+
+---
+
 # Plan: Content pipeline — doc truth-up + AI content-partner skills (2026-07-10)
 
 Plan approved by owner. Fable plans/verifies; Opus 4.8 agents implement.
@@ -6,7 +48,7 @@ Plan approved by owner. Fable plans/verifies; Opus 4.8 agents implement.
 
 - [x] **A1.** CLAUDE.md "Adding Portfolio Projects": fix frontmatter example to match
       `PortfolioParser.isPortfolioFrontmatter` — required: `id, title, summary,
-    technologies, year, order (number)`; optional: `impact, tags`. Model it on
+  technologies, year, order (number)`; optional: `impact, tags`. Model it on
       `src/content/portfolio/hypergrowing-a-unicorn.md`.
 - [x] **A2.** (+A2b: blog filename NN-optional + lowercase tag convention truth-up)
       CLAUDE.md "Modifying the Virtual File System" (~L373-377): correct to
