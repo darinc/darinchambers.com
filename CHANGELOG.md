@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.1] - 2026-07-10
+
+### Added
+- MIT `LICENSE` file (previously linked from the README but missing)
+- Terminal screenshot as the README hero image
+
+### Changed
+- README overhauled: live CI/Deploy/version badges, complete command reference with verified stats, and a hands-on command showcase
+
+### Fixed
+- Bumped `dompurify` to 3.4.11 to patch a moderate sanitizer advisory (GHSA-cmwh-pvxp-8882)
+
 ## [0.31.0] - 2026-06-14
 
 ### Added
