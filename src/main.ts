@@ -30,8 +30,8 @@ import { createBlogCommand } from './commands/local/blog';
 import { createChangelogCommand } from './commands/local/changelog';
 import { createContactCommand } from './commands/local/contact';
 import { createGamesCommand } from './commands/local/games';
-import { createNotesCommand } from './commands/local/notes';
 import { createPortfolioCommand } from './commands/local/portfolio';
+import { createPostsCommand } from './commands/local/posts';
 import { createSettingsCommand } from './commands/local/settings';
 import { bootCommand } from './commands/novelty/boot';
 import { bsodCommand } from './commands/novelty/bsod';
@@ -225,11 +225,11 @@ const unaliasCommand = createUnaliasCommand(aliasManager);
 const whoamiCommand = createWhoamiCommand(terminal);
 
 // Create content commands
-const aboutCommand = createAboutCommand(fileSystem, ['portfolio', 'blog', 'notes', 'contact']);
+const aboutCommand = createAboutCommand(fileSystem, ['portfolio', 'blog', 'posts', 'contact']);
 const contactCommand = createContactCommand(fileSystem);
 const portfolioCommand = createPortfolioCommand(fileSystem);
 const blogCommand = createBlogCommand(fileSystem);
-const notesCommand = createNotesCommand(fileSystem);
+const postsCommand = createPostsCommand(fileSystem);
 const gamesCommand = createGamesCommand();
 
 // Create changelog command - load content from virtual filesystem
@@ -291,7 +291,7 @@ terminal.registerCommands([
   aboutCommand,
   portfolioCommand,
   blogCommand,
-  notesCommand,
+  postsCommand,
   contactCommand,
   gamesCommand,
   settingsCommand,
@@ -318,7 +318,7 @@ const navItems: NavItem[] = [
   { label: 'about', command: 'about' },
   { label: 'portfolio', command: 'portfolio' },
   { label: 'blog', command: 'blog' },
-  { label: 'notes', command: 'notes' },
+  { label: 'posts', command: 'posts' },
   { label: 'contact', command: 'contact' },
   { label: 'games', command: 'games' },
   { label: 'settings', command: 'settings' },
@@ -345,7 +345,7 @@ const navigation = new Navigation(navLinksElement, (command: string) => {
     about: '/about',
     portfolio: '/portfolio',
     blog: '/blog',
-    notes: '/notes',
+    posts: '/posts',
     contact: '/contact',
     games: '/games',
     settings: '/settings',

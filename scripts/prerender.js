@@ -414,7 +414,7 @@ function discoverPortfolioProjects() {
     .filter(Boolean);
 }
 
-function discoverNotes() {
+function discoverPosts() {
   const dir = path.join(CONTENT, 'posts');
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -538,45 +538,45 @@ function generatePortfolioPages(template) {
   return projects;
 }
 
-function generateNotesPages(template) {
-  const notes = discoverNotes();
+function generatePostsPages(template) {
+  const posts = discoverPosts();
 
-  // Nothing to publish yet — don't ship a thin "No notes yet" page or a
+  // Nothing to publish yet — don't ship a thin "No posts yet" page or a
   // sitemap entry for it (keeps an empty section out of the crawl index).
-  if (notes.length === 0) {
-    console.log('[prerender] No notes found; skipping /notes pages.');
-    return notes;
+  if (posts.length === 0) {
+    console.log('[prerender] No posts found; skipping /posts pages.');
+    return posts;
   }
 
-  for (const note of notes) {
-    const contentHtml = renderMarkdown(note.body);
+  for (const post of posts) {
+    const contentHtml = renderMarkdown(post.body);
     const page = buildPage(template, {
-      title: `${note.meta.title} - ${SITE_NAME}`,
-      description: note.meta.summary || note.meta.title || `A note by ${SITE_NAME}`,
-      url: `${SITE_URL}/notes/${note.slug}`,
-      jsonLd: blogPostingSchema(note.meta, note.slug),
+      title: `${post.meta.title} - ${SITE_NAME}`,
+      description: post.meta.summary || post.meta.title || `A post by ${SITE_NAME}`,
+      url: `${SITE_URL}/posts/${post.slug}`,
+      jsonLd: blogPostingSchema(post.meta, post.slug),
       contentHtml,
     });
-    writeFileSafe(path.join(DIST, 'notes', note.slug, 'index.html'), page);
+    writeFileSafe(path.join(DIST, 'posts', post.slug, 'index.html'), page);
   }
 
-  // Listing page (only reached when there is at least one note)
-  const listItems = notes.map(
-    (n) => `<li><a href="/notes/${n.slug}">${escapeHtml(n.meta.title || n.slug)}</a></li>`
+  // Listing page (only reached when there is at least one post)
+  const listItems = posts.map(
+    (p) => `<li><a href="/posts/${p.slug}">${escapeHtml(p.meta.title || p.slug)}</a></li>`
   );
 
-  const listHtml = ['<h1>Notes</h1>', '<ul>', ...listItems, '</ul>'].join('\n');
+  const listHtml = ['<h1>Posts</h1>', '<ul>', ...listItems, '</ul>'].join('\n');
 
   const listPage = buildPage(template, {
-    title: `Notes - ${SITE_NAME}`,
-    description: `Short-form notes and thoughts by ${SITE_NAME}.`,
-    url: `${SITE_URL}/notes`,
-    jsonLd: collectionPageSchema('Notes', notes, 'notes'),
+    title: `Posts - ${SITE_NAME}`,
+    description: `Short-form posts and thoughts by ${SITE_NAME}.`,
+    url: `${SITE_URL}/posts`,
+    jsonLd: collectionPageSchema('Posts', posts, 'posts'),
     contentHtml: listHtml,
   });
-  writeFileSafe(path.join(DIST, 'notes', 'index.html'), listPage);
+  writeFileSafe(path.join(DIST, 'posts', 'index.html'), listPage);
 
-  return notes;
+  return posts;
 }
 
 function generateContactPage(template) {
@@ -614,7 +614,7 @@ function generateHelpPage(template) {
 // Sitemap
 // ---------------------------------------------------------------------------
 
-function generateSitemap(blogPosts, portfolioProjects, notes) {
+function generateSitemap(blogPosts, portfolioProjects, posts) {
   const today = new Date().toISOString().split('T')[0];
 
   const urls = [
@@ -634,12 +634,12 @@ function generateSitemap(blogPosts, portfolioProjects, notes) {
       changefreq: 'monthly',
       lastmod: today,
     })),
-    // Only advertise /notes once there is something to read there.
-    ...(notes.length > 0
+    // Only advertise /posts once there is something to read there.
+    ...(posts.length > 0
       ? [
-          { loc: '/notes', priority: '0.7', changefreq: 'weekly', lastmod: today },
-          ...notes.map((n) => ({
-            loc: `/notes/${n.slug}`,
+          { loc: '/posts', priority: '0.7', changefreq: 'weekly', lastmod: today },
+          ...posts.map((n) => ({
+            loc: `/posts/${n.slug}`,
             priority: '0.6',
             changefreq: 'monthly',
             lastmod: n.meta.date || today,
@@ -688,10 +688,10 @@ function main() {
   generateAboutPage(template);
   const blogPosts = generateBlogPages(template);
   const portfolioProjects = generatePortfolioPages(template);
-  const notes = generateNotesPages(template);
+  const posts = generatePostsPages(template);
   generateContactPage(template);
   generateHelpPage(template);
-  generateSitemap(blogPosts, portfolioProjects, notes);
+  generateSitemap(blogPosts, portfolioProjects, posts);
   generateRobots();
 
   const totalPages =
@@ -700,7 +700,7 @@ function main() {
     blogPosts.length + // blog listing + posts
     1 +
     portfolioProjects.length + // portfolio listing + projects
-    (notes.length > 0 ? 1 + notes.length : 0) + // notes listing + notes (none when empty)
+    (posts.length > 0 ? 1 + posts.length : 0) + // posts listing + posts (none when empty)
     1 + // contact
     1; // help
 

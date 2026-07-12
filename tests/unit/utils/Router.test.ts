@@ -49,7 +49,7 @@ describe('Router', () => {
           return ['2024-01-01-test-post.md', '2024-01-02-my-post-123.md'];
         }
         if (path === `/home/${siteConfig.username}/posts`) {
-          return ['2024-03-03-my-note.md', 'not-markdown.txt'];
+          return ['2024-03-03-my-post.md', 'not-markdown.txt'];
         }
         return [];
       }),
@@ -333,23 +333,23 @@ describe('Router', () => {
       expect(router.getPathForCommand('blog does-not-exist')).toBeNull();
     });
 
-    it('should return /notes for the bare "notes" command', () => {
-      expect(router.getPathForCommand('notes')).toBe('/notes');
+    it('should return /posts for the bare "posts" command', () => {
+      expect(router.getPathForCommand('posts')).toBe('/posts');
     });
 
-    it('should return /notes/:noteId for a valid note id', () => {
-      // mock posts dir contains 2024-03-03-my-note.md -> id "my-note"
-      expect(router.getPathForCommand('notes my-note')).toBe('/notes/my-note');
+    it('should return /posts/:postId for a valid post id', () => {
+      // mock posts dir contains 2024-03-03-my-post.md -> id "my-post"
+      expect(router.getPathForCommand('posts my-post')).toBe('/posts/my-post');
     });
 
-    it('should return null for a note id that does not exist', () => {
-      expect(router.getPathForCommand('notes ghost-note')).toBeNull();
+    it('should return null for a post id that does not exist', () => {
+      expect(router.getPathForCommand('posts ghost-post')).toBeNull();
     });
 
-    it('should ignore notes commands with --tags flag (no detail route)', () => {
-      // The --tag guard skips the note-detail branch, and the full string is
+    it('should ignore posts commands with --tags flag (no detail route)', () => {
+      // The --tag guard skips the post-detail branch, and the full string is
       // not a bare command in the map, so it resolves to null.
-      expect(router.getPathForCommand('notes --tags ideas')).toBeNull();
+      expect(router.getPathForCommand('posts --tags ideas')).toBeNull();
     });
 
     it('should treat "portfolio --tags" with no tag value as a project id', () => {

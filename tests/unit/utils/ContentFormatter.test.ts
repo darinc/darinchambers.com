@@ -69,10 +69,10 @@ const makeBlogPost = (overrides: Partial<BlogPost> = {}): BlogPost => ({
 });
 
 const makePost = (overrides: Partial<Post> = {}): Post => ({
-  id: 'note-1',
-  title: 'A Note',
+  id: 'post-1',
+  title: 'A Post',
   date: '2024-02-02',
-  content: 'Note body.',
+  content: 'Post body.',
   tags: ['thoughts'],
   ...overrides,
 });
@@ -218,26 +218,26 @@ describe('ContentFormatter.formatBlogPost', () => {
 describe('ContentFormatter.formatPostList', () => {
   it('should render default header and filter footer when no filter tag', () => {
     const result = ContentFormatter.formatPostList([makePost()]);
-    expect(result).toContain('# Notes');
+    expect(result).toContain('# Posts');
     expect(result).not.toContain('Tag:');
-    expect(result).toContain('notes --tags <tag>');
-    expect(result).not.toContain('← Back to All Notes');
+    expect(result).toContain('posts --tags <tag>');
+    expect(result).not.toContain('← Back to All Posts');
   });
 
   it('should render tag header and back footer when filtered', () => {
     const result = ContentFormatter.formatPostList([makePost()], 'thoughts');
-    expect(result).toContain('# Notes - Tag: thoughts');
-    expect(result).toContain('← Back to All Notes');
+    expect(result).toContain('# Posts - Tag: thoughts');
+    expect(result).toContain('← Back to All Posts');
     expect(result).not.toContain('**Filter by tag:**');
   });
 
-  it('should reverse-number notes and link to detail routes', () => {
+  it('should reverse-number posts and link to detail routes', () => {
     const result = ContentFormatter.formatPostList([
       makePost({ id: 'first', title: 'First' }),
       makePost({ id: 'second', title: 'Second' }),
     ]);
-    expect(result).toContain('data-command="notes first">2. First');
-    expect(result).toContain('data-command="notes second">1. Second');
+    expect(result).toContain('data-command="posts first">2. First');
+    expect(result).toContain('data-command="posts second">1. Second');
   });
 
   it('should render posted badges and links when posted links exist', () => {
@@ -271,22 +271,22 @@ describe('ContentFormatter.formatPostList', () => {
 });
 
 describe('ContentFormatter.formatPostDetail', () => {
-  it('should render single note with content, date, and tags', () => {
+  it('should render single post with content, date, and tags', () => {
     const result = ContentFormatter.formatPostDetail(
       makePost({
-        title: 'Lone Note',
+        title: 'Lone Post',
         date: '2024-04-04',
         content: 'Just thinking.',
         tags: ['idea'],
       })
     );
-    expect(result).toContain('# Lone Note');
+    expect(result).toContain('# Lone Post');
     expect(result).toContain('**2024-04-04**');
     expect(result).toContain('Just thinking.');
     expect(result).toContain(
-      '<button data-command="notes --tags idea" class="tag-link">idea</button>'
+      '<button data-command="posts --tags idea" class="tag-link">idea</button>'
     );
-    expect(result).toContain('← Back to Notes');
+    expect(result).toContain('← Back to Posts');
   });
 
   it('should include posted badges/links in detail when present', () => {

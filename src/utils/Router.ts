@@ -52,15 +52,15 @@ export class Router {
         pattern: /^\/blog\/?$/,
         commandBuilder: () => 'blog',
       },
-      // Note detail route: /notes/:noteId
+      // Post detail route: /posts/:postId
       {
-        pattern: /^\/notes\/([a-zA-Z0-9-]+)$/,
-        commandBuilder: (matches) => `notes ${matches[1]}`,
+        pattern: /^\/posts\/([a-zA-Z0-9-]+)$/,
+        commandBuilder: (matches) => `posts ${matches[1]}`,
       },
-      // Notes list route: /notes
+      // Posts list route: /posts
       {
-        pattern: /^\/notes\/?$/,
-        commandBuilder: () => 'notes',
+        pattern: /^\/posts\/?$/,
+        commandBuilder: () => 'posts',
       },
       // About route: /about
       {
@@ -293,13 +293,13 @@ export class Router {
       return null;
     }
 
-    // Handle notes commands
-    if (trimmed.startsWith('notes ') && !trimmed.includes('--tag')) {
-      const noteId = trimmed.substring(6).trim();
+    // Handle posts commands
+    if (trimmed.startsWith('posts ') && !trimmed.includes('--tag')) {
+      const postId = trimmed.substring(6).trim();
 
       const validIds = this.getValidPostIds();
-      if (validIds.has(noteId)) {
-        return `/notes/${noteId}`;
+      if (validIds.has(postId)) {
+        return `/posts/${postId}`;
       }
 
       return null;
@@ -328,7 +328,7 @@ export class Router {
     // Handle simple command mappings
     const commandMap: Record<string, string> = {
       blog: '/blog',
-      notes: '/notes',
+      posts: '/posts',
       about: '/about',
       portfolio: '/portfolio',
       contact: '/contact',

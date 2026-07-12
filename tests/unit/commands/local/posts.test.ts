@@ -1,11 +1,11 @@
 /**
- * Unit tests for Notes Command
+ * Unit tests for Posts Command
  *
- * Tests empty states, tag listing, tag filtering, note detail, and posted links.
+ * Tests empty states, tag listing, tag filtering, post detail, and posted links.
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createNotesCommand } from '../../../../src/commands/local/notes';
+import { createPostsCommand } from '../../../../src/commands/local/posts';
 import { MESSAGES } from '../../../../src/constants';
 import { siteConfig } from '../../../../src/site.config';
 import type { Command, CommandResult } from '../../../../src/commands/Command';
@@ -62,24 +62,24 @@ Short thought about ${title}.
 `;
 }
 
-describe('Notes Command', () => {
-  let notesCommand: Command;
+describe('Posts Command', () => {
+  let postsCommand: Command;
 
-  describe('empty notes', () => {
+  describe('empty posts', () => {
     beforeEach(() => {
       const mockFs = createMockFs(new Map());
-      notesCommand = createNotesCommand(mockFs);
+      postsCommand = createPostsCommand(mockFs);
     });
 
-    it('should return friendly message when notes are empty', () => {
-      const result = notesCommand.execute([]) as CommandResult;
+    it('should return friendly message when posts are empty', () => {
+      const result = postsCommand.execute([]) as CommandResult;
 
       expect(result.output).toContain(MESSAGES.EMPTY_POSTS);
       expect(result.html).toBe(true);
     });
 
-    it('should return no tags available when --tags called on empty notes', () => {
-      const result = notesCommand.execute(['--tags']) as CommandResult;
+    it('should return no tags available when --tags called on empty posts', () => {
+      const result = postsCommand.execute(['--tags']) as CommandResult;
 
       expect(result.output).toContain(MESSAGES.NO_TAGS_AVAILABLE);
       expect(result.html).toBe(true);
@@ -94,26 +94,26 @@ describe('Notes Command', () => {
         ['2026-03-01-post3.md', createPostFile('Post 3', '2026-03-01', ['Web', 'React'])],
       ]);
       const mockFs = createMockFs(files);
-      notesCommand = createNotesCommand(mockFs);
+      postsCommand = createPostsCommand(mockFs);
     });
 
     it('should show top tags when filtering returns no results', () => {
-      const result = notesCommand.execute(['--tags', 'nonexistent']) as CommandResult;
+      const result = postsCommand.execute(['--tags', 'nonexistent']) as CommandResult;
 
-      expect(result.output).toContain("No notes found with tag 'nonexistent'");
+      expect(result.output).toContain("No posts found with tag 'nonexistent'");
       expect(result.output).toContain('Try one of these tags:');
       expect(result.error).toBe(false);
     });
   });
 
   describe('--tags listing', () => {
-    it('should list tags with counts when notes exist', () => {
+    it('should list tags with counts when posts exist', () => {
       const files = new Map([
         ['2026-01-01-post1.md', createPostFile('Post 1', '2026-01-01', ['AI', 'ML'])],
         ['2026-02-01-post2.md', createPostFile('Post 2', '2026-02-01', ['AI'])],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute(['--tags']) as CommandResult;
 
@@ -130,7 +130,7 @@ describe('Notes Command', () => {
         ['2026-02-01-second.md', createPostFile('Second Post', '2026-02-01', ['Web'])],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute(['2']) as CommandResult;
 
@@ -143,7 +143,7 @@ describe('Notes Command', () => {
         ['2026-01-01-my-thought.md', createPostFile('My Thought', '2026-01-01', ['AI'])],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute(['my-thought']) as CommandResult;
 
@@ -151,16 +151,16 @@ describe('Notes Command', () => {
       expect(result.html).toBe(true);
     });
 
-    it('should return error for non-existent note', () => {
+    it('should return error for non-existent post', () => {
       const files = new Map([
         ['2026-01-01-post1.md', createPostFile('Post 1', '2026-01-01', ['AI'])],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute(['nonexistent']) as CommandResult;
 
-      expect(result.output).toContain("Note 'nonexistent' not found");
+      expect(result.output).toContain("Post 'nonexistent' not found");
       expect(result.error).toBe(true);
     });
   });
@@ -179,7 +179,7 @@ describe('Notes Command', () => {
         ],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute([]) as CommandResult;
 
@@ -204,7 +204,7 @@ describe('Notes Command', () => {
         ],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute([]) as CommandResult;
 
@@ -219,7 +219,7 @@ describe('Notes Command', () => {
         ['2026-01-01-plain.md', createPostFile('Plain Post', '2026-01-01', ['misc'])],
       ]);
       const mockFs = createMockFs(files);
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute([]) as CommandResult;
 
@@ -231,11 +231,11 @@ describe('Notes Command', () => {
   describe('help', () => {
     it('should show help text', () => {
       const mockFs = createMockFs(new Map());
-      const cmd = createNotesCommand(mockFs);
+      const cmd = createPostsCommand(mockFs);
 
       const result = cmd.execute(['--help']) as CommandResult;
 
-      expect(result.output).toContain('Usage: notes');
+      expect(result.output).toContain('Usage: posts');
       expect(result.output).toContain('--tags');
     });
   });

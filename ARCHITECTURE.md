@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-**Last Updated:** 2026-07-11 (v0.31.1)
+**Last Updated:** 2026-07-12 (v0.31.1)
 
 ## Table of Contents
 

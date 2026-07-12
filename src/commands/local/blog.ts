@@ -5,7 +5,7 @@
  * with dates and tags when listing, or renders full post content with markdown formatting
  * when a specific post is requested. Supports --tags flag for filtering posts by category.
  *
- * The list/filter/open flow is shared with `notes` via createContentCommand.
+ * The list/filter/open flow is shared with `posts` via createContentCommand.
  */
 import { MESSAGES, PATHS } from '../../constants';
 import { BlogParser } from '../../utils/BlogParser';

@@ -3,7 +3,7 @@
  * reset-content.js
  *
  * Clears the example content so you can start fresh after forking this repo:
- *   - deletes every blog post, portfolio project, and note (markdown files)
+ *   - deletes every blog post, portfolio project, and post (markdown files)
  *   - replaces about.md and contact.md with neutral placeholders
  *   - leaves help.md alone (it's the built-in help text, not personal content)
  *
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = join(ROOT, 'src', 'content');
 
-// Directories whose markdown files are example content (posts/ backs `notes`).
+// Directories whose markdown files are example content (posts/ backs `posts`).
 const CLEAR_DIRS = ['blog', 'portfolio', 'posts'];
 
 // Root content files replaced with placeholders (help.md is intentionally kept).

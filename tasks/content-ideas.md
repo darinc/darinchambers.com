@@ -1,9 +1,10 @@
 # Content Ideas — Backlog
 
-This is Darin's content backlog. Entries are written here by the `/mine-career` skill
-(career-mining interviews) and consumed by the `/new-post` skill, which drafts a chosen
-entry into an actual blog post or portfolio piece. Add ideas freely; each stays `idea`
-until it's drafted, then flips to `done`.
+This is Darin's content backlog. Entries are written here by the `/dc-mine-career` skill
+(career-mining interviews) and consumed by the drafting skills — `/dc-blog`, `/dc-post`,
+or `/dc-portfolio` — which turn a chosen entry into an actual blog post, short post, or
+portfolio piece. Add ideas freely; each stays `idea` until it's drafted, then flips to
+`done`.
 
 ## Entry format
 
@@ -13,7 +14,7 @@ Each idea is one `###` section:
 ### <short title>
 
 - **hook:** one sentence on why this is worth writing / the angle.
-- **format:** blog | portfolio
+- **format:** blog | post | portfolio
 - **raw notes:** the concrete material — numbers, names, stakes, what went wrong,
   the surprising or funny detail. For portfolio: also year (range OK), technologies,
   impact, and rough order vs existing entries.

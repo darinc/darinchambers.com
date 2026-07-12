@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideation: Terminal Fun Features</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2430;
+    --border: #30363d;
+    --text: #d6dde5;
+    --muted: #8b949e;
+    --accent: #58e08a;
+    --accent-text: #7ee8a5;
+    --accent-soft: rgba(88, 224, 138, 0.09);
+    --amber: #e3b341;
+    --amber-soft: rgba(227, 179, 65, 0.10);
+    --cyan: #79c0ff;
+    --cyan-soft: rgba(121, 192, 255, 0.09);
+    --red: #f85149;
+    --mono: "SFMono-Regular", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 15px; line-height: 1.6;
+  }
+  .container { max-width: 900px; margin-inline: auto; padding: 2.5rem 1.5rem 4rem; }
+  p, li, dd { max-width: 72ch; }
+  h1, h2, h3 { line-height: 1.25; }
+  h1 { font-size: 1.7rem; margin: 0.4rem 0 0.2rem; }
+  h2 { font-size: 1.25rem; margin-top: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+  h3 { font-size: 1.08rem; margin: 0 0 0.35rem; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 0.08em 0.35em; }
+  .eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-text); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0.8rem 0 0; color: var(--muted); font-size: 0.86rem; }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.6rem 0 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 1rem; min-width: 7.5rem; }
+  .stat .num { font-family: var(--mono); font-size: 1.25rem; color: var(--accent-text); font-weight: 600; }
+  .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .axis-list { list-style: none; padding: 0; }
+  .axis-list li { margin: 0.5rem 0; }
+  .axis-list code { color: var(--accent-text); }
+  .jump { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.2rem; margin: 1.2rem 0 2rem; }
+  .jump ol { margin: 0.3rem 0 0; padding-left: 1.4rem; }
+  .jump li { margin: 0.25rem 0; }
+  article.idea { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem 1.5rem; margin: 1.6rem 0; }
+  .idea-head { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+  .rank { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; color: var(--accent-text); }
+  .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.35rem 0 1rem; }
+  .chip { font-family: var(--mono); font-size: 0.72rem; border-radius: 999px; padding: 0.16em 0.75em; border: 1px solid var(--border); }
+  .chip.axis { background: var(--cyan-soft); color: var(--cyan); }
+  .chip.conf { background: var(--accent-soft); color: var(--accent-text); }
+  .chip.cx { background: var(--amber-soft); color: var(--amber); }
+  dl.fields { margin: 0; }
+  dl.fields dt { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 0.9rem; }
+  dl.fields dd { margin: 0.25rem 0 0; }
+  figure { margin: 1.3rem 0 0.4rem; }
+  figure svg { max-width: 100%; height: auto; display: block; }
+  figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  td:first-child { white-space: nowrap; font-family: var(--mono); }
+  .table-wrap { overflow-x: auto; }
+  footer.composition-signal { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; font-family: var(--mono); }
+  strong { color: inherit; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<span class="eyebrow">Ideation</span>
+<h1>Terminal Fun Features</h1>
+<div class="meta">
+  <span><strong>Date:</strong> 2026-07-11</span>
+  <span><strong>Topic:</strong> terminal-fun-features</span>
+  <span><strong>Mode:</strong> repo-grounded</span>
+  <span><strong>Focus:</strong> "Think of some cool things I can do with my fun linux cli / html web portfolio website" — fun, novel, delightful capabilities (fresh run; the seven ideas ranked in the 2026-07-10 doc were excluded as duplicates by constraint)</span>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="num">44</div><div class="lbl">raw ideas</div></div>
+  <div class="stat"><div class="num">29 + 5</div><div class="lbl">clusters + syntheses</div></div>
+  <div class="stat"><div class="num">7</div><div class="lbl">survivors</div></div>
+  <div class="stat"><div class="num">5 / 5</div><div class="lbl">axes covered</div></div>
+</div>
+
+<h2 id="grounding-context">Grounding Context</h2>
+<p><strong>Codebase Context.</strong> darinchambers.com is a terminal-inspired portfolio in vanilla TypeScript + Vite on GitHub Pages: virtual filesystem, 42 commands with piping/aliases/env-vars/tab-completion, 6 theme presets + custom, screensaver system (ScreensaverManager + ActivityMonitor), Web&nbsp;Audio SoundFX (Tetris-only), and a layered easter-egg world (<code>.secret</code>, <code>.post-it</code> with the <code>hunter2</code> password, <code>sudo</code> → <code>/root</code>, <code>make me a sandwich</code>, <code>rm -rf /</code> melt). Strategy (GUIDE.md): "Medium = Message," whimsy balanced with professionalism, AI-Forward demos, progressive disclosure.</p>
+<p><strong>Key evidence this run</strong> (five scout dossiers, 16 claims re-verified in-repo by an independent pass): the settings UI literally ships a checkbox labeled <code>"Sound Effects (future feature)"</code> wired to nothing outside Tetris; <code>PolarTetrisGame</code> has an injectable seeded RNG (<code>options.random ?? Math.random</code>) nobody uses; the high score is a single integer; <code>PipelineParser</code> splits only on <code>|</code> — no <code>&gt;</code>/<code>&gt;&gt;</code>; the Router never touches <code>location.hash</code>; <code>BroadcastChannel</code>, <code>SpeechSynthesis</code>, <code>ps</code>/<code>top</code>/<code>kill</code>/<code>who</code>/<code>fortune</code>/<code>cowsay</code>/<code>sl</code> appear nowhere; screensaver types are plain command-name strings (trivially extensible); zero achievement/unlock/counter machinery exists; CSP is <code>connect-src 'self'</code> but same-origin JSON fetch is already used. No <code>docs/solutions/</code> learnings exist.</p>
+<p><strong>External context</strong> (research value: high). The terminal-portfolio genre is crowded but shallow; this site already exceeds the standard kit. What actually travels: <em>commitment to the bit</em> (terminal.shop's SSH commerce), <em>mystery as engagement</em> (the one HN-successful terminal portfolio's AI whose identity became a guessing game), and the CLI easter-egg canon (<code>sl</code>, <code>fortune|cowsay|lolcat</code>, <code>telnet towel.blinkenlights.nl</code>, asciiquarium, MapSCII's Braille sub-cell rendering). CSP-clean static tricks exist for presence (BroadcastChannel multi-tab), "AI" (Markov chain over your own writing; ELIZA), and shared simultaneous experience (date-seeded determinism).</p>
+
+<h2 id="topic-axes">Topic Axes</h2>
+<ul class="axis-list">
+  <li><code>command-surface-play</code> — new fun commands, flags, piping combos, CLI easter-egg pastiches</li>
+  <li><code>games-and-toys</code> — games/toys reusing the engine/sound/high-score infra; text adventures; ASCII demos</li>
+  <li><code>ambient-and-sensory</code> — screensavers, sound/sonification, themes, seasonal atmosphere</li>
+  <li><code>discovery-and-progression</code> — easter-egg layering, unlocks, mystery, the sudo/<code>/root</code> world</li>
+  <li><code>real-world-tricks</code> — features that do something real from a static site (browser APIs, notifications, multi-tab presence, client-side AI)</li>
+</ul>
+
+<h2 id="ranked-ideas">Ranked Ideas</h2>
+<div class="jump">
+  <span class="eyebrow">Jump to</span>
+  <ol>
+    <li><a href="#idea-1">The Process World: real <code>ps</code>, a pet daemon, and one process that shouldn't be there</a></li>
+    <li><a href="#idea-2">The Fake Network: <code>telnet</code>/<code>ssh</code> to fictional hosts as a second content type</a></li>
+    <li><a href="#idea-3">The Haunted Multiuser Terminal: <code>who</code>/<code>wall</code>/<code>write</code> over BroadcastChannel + a resident ghost</a></li>
+    <li><a href="#idea-4">Oracle: a Markov ghost trained on your own blog at build time</a></li>
+    <li><a href="#idea-5">The Sound Stack: make "Sound Effects (future feature)" true, then pipe into it</a></li>
+    <li><a href="#idea-6">Dead Drops: visitor-to-visitor messages smuggled in URL fragments</a></li>
+    <li><a href="#idea-7">Arcade Soul for Polar Tetris: fictional rivals + ghost replay</a></li>
+  </ol>
+</div>
+
+<article class="idea" id="idea-1">
+  <div class="idea-head"><span class="rank">1</span><h3>The Process World: real <code>ps</code>, a pet daemon, and one process that shouldn't be there</h3></div>
+  <div class="chips"><span class="chip axis">discovery-and-progression</span><span class="chip conf">Conf 80%</span><span class="chip cx">Cx High (sliceable)</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>A three-layer build on one substrate. <strong>(a) Real introspection:</strong> add <code>ps</code>/<code>top</code>/<code>kill</code> that expose the site's <em>actual</em> long-lived objects — <code>screensaverd</code> (ScreensaverManager), <code>activityd</code> (ActivityMonitor), running RAF animation loops with real frame timings as "CPU" — and <code>kill</code> genuinely stops that subsystem for the session. <strong>(b) The inhabitant:</strong> among the real processes sits <code>dchambd</code>, PID 1997, memory slowly growing. <code>kill 1997</code> fails ("operation not permitted… it looked at you"); <code>cat /proc/1997/status</code> reveals it's hungry; <code>echo fish &gt; /proc/1997/stdin</code> feeds it. Its state persists across visits on real elapsed wall-clock time, tamagotchi-style, and it can register as a screensaver so you catch it wandering when you return from coffee. <strong>(c) The event (optional endgame):</strong> a rare scripted intruder "logs in" — a wall broadcast, a new session in <code>who</code>, fresh lines in <code>auth.log</code> — and the visitor can race to <code>kill -9</code> the session. Ship (a) alone first; it's independently excellent.</dd>
+    <dt>Axis</dt><dd>discovery-and-progression (substrate spans command-surface-play)</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> every "process" already has a real kill switch — animations are tracked in <code>activeAnimations: Map&lt;HTMLElement, Animation&gt;</code> with <code>stopAnimation()</code> hooks, <code>ActivityMonitor.stop()</code> exists (<code>ActivityMonitor.ts:57</code>), and the Tetris spawn timer is a real <code>setInterval</code> handle — all verified by the independent pass. The persistence template is the existing standalone-localStorage pattern (<code>polartetris.highScore</code>). <code>external:</code> "an unexplained daemon in <code>ps</code> output turns visitors into investigators" (mystery-as-engagement, HN thread on the one terminal portfolio that got real traction); tamagotchi real-elapsed-time mechanics.</dd>
+    <dt>Rationale</dt>
+    <dd>This is "Medium = Message" at maximum strength: <code>ps</code> showing genuine RAF loops is harder and cleverer than faking a process list, and engineers — the site's audience — will recognize that instantly. The fiction earns credibility from being real, which is exactly what makes the one fake entry (<code>dchambd</code>) land. It also fills the dossier-confirmed "zero progression machinery" gap without bolting on gamification UI: the <em>creature's</em> state progresses, not a badge list, and it gives visitors a reason to come back tomorrow. Strongest candidate for the site's signature "one weird interactive object" (the thing the Whimsical Web curates for).</dd>
+    <dt>Downsides</dt>
+    <dd>Layer (a) needs a small process-registry abstraction so subsystems self-report (new, but thin). The creature and intruder are tone-sensitive — "charming pet" vs "uncanny" is a taste call needing Darin's voice. Full build is the largest on this list; the slicing (a → b → c) is the mitigation.</dd>
+    <dt>Confidence</dt><dd>80%</dd>
+    <dt>Complexity</dt><dd>High overall; layer (a) alone is Medium</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 640 200" role="img" aria-label="Process World layers">
+      <rect x="10" y="130" width="620" height="58" rx="8" fill="rgba(88,224,138,0.09)" stroke="#58e08a"/>
+      <text x="24" y="152" fill="#7ee8a5" font-size="12" font-family="monospace">(a) REAL SUBSTRATE — ps/top/kill over actual runtime objects</text>
+      <text x="24" y="172" fill="#8b949e" font-size="11" font-family="monospace">screensaverd · activityd · matrixraind [RAF] · tetris spawn timer — kill genuinely stops them</text>
+      <rect x="10" y="70" width="380" height="48" rx="8" fill="rgba(121,192,255,0.09)" stroke="#79c0ff"/>
+      <text x="24" y="90" fill="#79c0ff" font-size="12" font-family="monospace">(b) THE INHABITANT — dchambd, PID 1997</text>
+      <text x="24" y="108" fill="#8b949e" font-size="11" font-family="monospace">hungry · feedable · persists between visits</text>
+      <rect x="410" y="70" width="220" height="48" rx="8" fill="rgba(227,179,65,0.10)" stroke="#e3b341"/>
+      <text x="424" y="90" fill="#e3b341" font-size="12" font-family="monospace">(c) THE EVENT</text>
+      <text x="424" y="108" fill="#8b949e" font-size="11" font-family="monospace">scripted intruder to catch</text>
+      <line x1="200" y1="118" x2="200" y2="130" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="520" y1="118" x2="520" y2="130" stroke="#8b949e" stroke-width="1.5"/>
+      <text x="24" y="30" fill="#d6dde5" font-size="12">Everything in ps is real — except one process. That contrast is the whole trick.</text>
+    </svg>
+    <figcaption>Illustrative only — three slices on one substrate; each ships independently.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="idea-2">
+  <div class="idea-head"><span class="rank">2</span><h3>The Fake Network: <code>telnet</code>/<code>ssh</code> to fictional hosts as a second content type</h3></div>
+  <div class="chips"><span class="chip axis">command-surface-play</span><span class="chip conf">Conf 75%</span><span class="chip cx">Cx High</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Add <code>telnet</code>/<code>ssh</code> (plus flavor <code>ping</code>/<code>traceroute</code>) that "connect" to a registry of fictional hosts, each a self-contained module that swaps in its own prompt, theme, and command set: a 1990s ANSI-art BBS whose door-game menu renders the existing <code>GAMES</code> registry; <code>eliza.psych.edu</code> running a real ELIZA; a dusty <code>darin-thinkpad</code> with an abandoned project and its own <code>.bash_history</code> (a portfolio story told environmentally, museum-period-room style); and one host that's permanently <code>Connection refused</code> — bait for investigators. <code>exit</code>/Ctrl+D drops you home. Hosts become the place future toys live, the way blog posts live in <code>src/content/blog/</code>.</dd>
+    <dt>Axis</dt><dd>command-surface-play</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> the two primitives an "ssh session" needs already exist and were verified: <code>setInputInterceptor</code> (<code>Terminal.ts:333</code>, the same modal-input hook <code>sudo</code> uses for passwords) and <code>CommandResult.fullscreen</code> + <code>fullscreenExitCommand</code> (<code>Command.ts:8-10</code>). <code>sudo.switchToRoot()</code> already performs a full identity/context swap, proving session switching works today. <code>external:</code> <code>telnet towel.blinkenlights.nl</code> — fake remote hosts are a proven <em>feature family</em>, not a one-off gag; terminal.shop's commitment-to-the-bit economics.</dd>
+    <dt>Rationale</dt>
+    <dd>The site's fiction currently has exactly one machine and 1.5 identities; world-building is capped by that. A fake network multiplies explorable surface without cluttering the home machine's 42-command namespace, gives every future piece of whimsy a diegetic address instead of another top-level command, and creates the "how deep does this go?" sensation that made blinkenlights legendary. Architecturally it echoes the house pattern the codebase already loves: drop a file in a directory, get a feature (<code>import.meta.glob</code> auto-discovery).</dd>
+    <dt>Downsides</dt>
+    <dd>The host abstraction (scoped command sets, prompt/theme swap, clean re-entry) is real architecture, not a gag — sized wrong it becomes a mini-framework. Content per host is an ongoing authoring commitment; two great hosts beat five thin ones. Decide early whether host state persists.</dd>
+    <dt>Confidence</dt><dd>75%</dd>
+    <dt>Complexity</dt><dd>High (first host); Low per additional host afterward</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-label="Fake network topology">
+      <rect x="20" y="80" width="170" height="54" rx="8" fill="rgba(88,224,138,0.09)" stroke="#58e08a"/>
+      <text x="40" y="103" fill="#7ee8a5" font-size="12" font-family="monospace">darinchambers.com</text>
+      <text x="40" y="121" fill="#8b949e" font-size="11" font-family="monospace">the home machine</text>
+      <line x1="190" y1="95" x2="330" y2="40" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="190" y1="107" x2="330" y2="105" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="190" y1="120" x2="330" y2="168" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="335" y="18" width="285" height="42" rx="8" fill="#1c2430" stroke="#79c0ff"/>
+      <text x="350" y="36" fill="#79c0ff" font-size="12" font-family="monospace">bbs.darinchambers.com</text>
+      <text x="350" y="52" fill="#8b949e" font-size="11" font-family="monospace">ANSI art · door games from GAMES registry</text>
+      <rect x="335" y="84" width="285" height="42" rx="8" fill="#1c2430" stroke="#79c0ff"/>
+      <text x="350" y="102" fill="#79c0ff" font-size="12" font-family="monospace">darin-thinkpad · eliza.psych.edu</text>
+      <text x="350" y="118" fill="#8b949e" font-size="11" font-family="monospace">period rooms: lore, abandoned projects, ELIZA</text>
+      <rect x="335" y="150" width="285" height="42" rx="8" fill="#1c2430" stroke="#e3b341" stroke-dasharray="5 4"/>
+      <text x="350" y="168" fill="#e3b341" font-size="12" font-family="monospace">10.0.0.13 — Connection refused</text>
+      <text x="350" y="184" fill="#8b949e" font-size="11" font-family="monospace">the bait host: mystery on purpose</text>
+    </svg>
+    <figcaption>Illustrative only — each host is a drop-in content module with its own prompt and commands.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="idea-3">
+  <div class="idea-head"><span class="rank">3</span><h3>The Haunted Multiuser Terminal: <code>who</code>/<code>wall</code>/<code>write</code> over BroadcastChannel + a resident ghost</h3></div>
+  <div class="chips"><span class="chip axis">real-world-tricks</span><span class="chip conf">Conf 85%</span><span class="chip cx">Cx Medium</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Make the machine genuinely multi-user — within one visitor's browser. <code>who</code> lists every open tab of the site as a session (<code>guest tty1</code>, <code>guest tty2</code>, with idle times) via BroadcastChannel; <code>wall "hello"</code> prints into every other tab's scrollback; <code>write tty2</code> opens a one-line message pipe; closing a tab emits a <code>logout</code> line elsewhere. And there is always one extra user logged in: <code>dc_v1</code>, idle since 2019, who replies to <code>write dc_v1</code> in ELIZA-style pattern-matched fragments about the site. Solo visitors get the ghost; technical visitors who open a second tab to check get the genuine shock of real cross-tab IPC on a static site.</dd>
+    <dt>Axis</dt><dd>real-world-tricks</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> verified — <code>BroadcastChannel</code> appears nowhere in <code>src/</code>, and the shipped CSP (<code>connect-src 'self'</code>, no WebSocket) makes real network presence impossible; BroadcastChannel is not a network connection, so it bypasses the constraint entirely. The async conversational input pattern needed for <code>write</code> already exists (<code>terminal.setInputInterceptor</code>, used by sudo). <code>external:</code> PartyKit's Cursor Party proved "who else is here?" is an emotional hook; ELIZA is the era-appropriate, CSP-clean resident; MUD/BBS <code>who</code>/<code>write</code> conventions.</dd>
+    <dt>Rationale</dt>
+    <dd>The strongest "wait — HOW did a static site do that?" moment available under the current CSP: a real distributed-systems trick (cross-context messaging, session registry, heartbeats) wearing a Unix costume, which is precisely the "medium = message" strategy. One feature simultaneously covers presence, an AI-assistant-shaped character, and the shareable-anecdote gap — and the ghost's nature becoming a visitor guessing game is the exact mystery-engagement pattern from the HN prior art.</dd>
+    <dt>Downsides</dt>
+    <dd>Heartbeat/timeout design for tab liveness needs care (a killed tab shouldn't linger in <code>who</code>). The payoff for non-technical single-tab visitors rests entirely on the ghost's writing quality. Overlaps thematically with the Process World's intruder — sequence them, don't ship both mysteries at once.</dd>
+    <dt>Confidence</dt><dd>85%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 640 170" role="img" aria-label="BroadcastChannel multi-tab presence">
+      <rect x="20" y="30" width="180" height="90" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="36" y="52" fill="#d6dde5" font-size="12" font-family="monospace">Tab 1 — guest tty1</text>
+      <text x="36" y="74" fill="#7ee8a5" font-size="11" font-family="monospace">$ wall "hello"</text>
+      <rect x="440" y="30" width="180" height="90" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="456" y="52" fill="#d6dde5" font-size="12" font-family="monospace">Tab 2 — guest tty2</text>
+      <text x="456" y="74" fill="#79c0ff" font-size="11" font-family="monospace">Broadcast from tty1:</text>
+      <text x="456" y="90" fill="#79c0ff" font-size="11" font-family="monospace">hello</text>
+      <line x1="200" y1="75" x2="440" y2="75" stroke="#58e08a" stroke-width="2"/>
+      <text x="320" y="63" fill="#7ee8a5" font-size="11" font-family="monospace" text-anchor="middle">BroadcastChannel — no server, CSP-clean</text>
+      <text x="320" y="150" fill="#e3b341" font-size="11" font-family="monospace" text-anchor="middle">+ dc_v1 (idle since 2019) always in `who` — answers `write` in ELIZA fragments</text>
+    </svg>
+    <figcaption>Illustrative only — real same-origin IPC between tabs; the ghost fills in when there's only one.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="idea-4">
+  <div class="idea-head"><span class="rank">4</span><h3>Oracle: a Markov ghost trained on your own blog at build time</h3></div>
+  <div class="chips"><span class="chip axis">real-world-tricks</span><span class="chip conf">Conf 85%</span><span class="chip cx">Cx Medium</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>At build, <code>prerender.js</code> — which already parses every blog post — additionally emits a small Markov-chain model as same-origin JSON. At runtime an <code>oracle</code> command lazy-fetches it (CSP-clean; the site already fetches same-origin JSON for graph visualizations) and produces never-written prose "in Darin's voice," rendered char-by-char like a possessed teletype. Deliberately imperfect — the glitchy in-between output is the joke — and <code>oracle --how</code> explains the n-gram math, turning the toy into an AI-literacy demo. The build post about it ("I trained a ghost on my own writing") closes the content flywheel.</dd>
+    <dt>Axis</dt><dd>real-world-tricks</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> verified — <code>discoverBlogPosts()</code> in <code>scripts/prerender.js</code> walks every post at build time, and same-origin <code>fetch()</code> under <code>connect-src 'self'</code> is already an established pattern in <code>main.ts</code>. WebLLM/transformers.js are blocked by the same CSP (CDN weights), making the tiny-model route the honest fit. <code>external:</code> "Markov chain trained on own blog posts" is the named CSP-clean static-AI pattern; the HN-successful terminal portfolio's AI assistant became engagement precisely by being a mystery.</dd>
+    <dt>Rationale</dt>
+    <dd>GUIDE.md names "AI-Forward demos" as a strategy pillar, yet nothing on the site <em>behaves</em> generatively — a visitor evaluating "does this person do AI work" finds AI content but zero AI behavior. This is the smallest credible move that closes that gap with zero backend, zero weight downloads, and a few-KB model — and <code>--how</code> converts kitsch into demonstrated understanding, which is the professional cover the whimsy needs.</dd>
+    <dt>Downsides</dt>
+    <dd>Markov output is charmingly bad, not smart — positioning must frame it as a deliberate, explained artifact or it risks underselling real AI expertise. Four short posts is a thin corpus today (output improves as the blog grows). Tokenizer/detokenizer edge cases (code blocks, markdown) need filtering at build time.</dd>
+    <dt>Confidence</dt><dd>85%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 640 120" role="img" aria-label="Oracle build pipeline">
+      <rect x="15" y="35" width="140" height="50" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="32" y="57" fill="#d6dde5" font-size="12" font-family="monospace">src/content/blog</text>
+      <text x="32" y="74" fill="#8b949e" font-size="11" font-family="monospace">*.md corpus</text>
+      <line x1="155" y1="60" x2="205" y2="60" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="210" y="35" width="150" height="50" rx="8" fill="rgba(227,179,65,0.10)" stroke="#e3b341"/>
+      <text x="228" y="57" fill="#e3b341" font-size="12" font-family="monospace">prerender.js</text>
+      <text x="228" y="74" fill="#8b949e" font-size="11" font-family="monospace">train n-grams at build</text>
+      <line x1="360" y1="60" x2="410" y2="60" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="415" y="35" width="115" height="50" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="432" y="57" fill="#d6dde5" font-size="12" font-family="monospace">model.json</text>
+      <text x="432" y="74" fill="#8b949e" font-size="11" font-family="monospace">same-origin</text>
+      <line x1="530" y1="60" x2="575" y2="60" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="580" y="35" width="50" height="50" rx="8" fill="rgba(88,224,138,0.09)" stroke="#58e08a"/>
+      <text x="605" y="65" fill="#7ee8a5" font-size="12" font-family="monospace" text-anchor="middle">$</text>
+      <text x="322" y="110" fill="#8b949e" font-size="11" font-family="monospace" text-anchor="middle">no backend · no CDN weights · CSP untouched</text>
+    </svg>
+    <figcaption>Illustrative only — the whole "AI" ships as a static JSON artifact of the existing build.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="idea-5">
+  <div class="idea-head"><span class="rank">5</span><h3>The Sound Stack: make "Sound Effects (future feature)" true, then pipe into it</h3></div>
+  <div class="chips"><span class="chip axis">ambient-and-sensory</span><span class="chip conf">Conf 80%</span><span class="chip cx">Cx Medium</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Three moves on one Web&nbsp;Audio investment. <strong>(a)</strong> Extract a public tone API from Polar Tetris's <code>SoundFX</code> (its <code>tone()</code> synth is currently <code>private</code> and game-bound) into a site-wide service. <strong>(b)</strong> Wire it to the settings toggle that already exists and is literally labeled <code>"Sound Effects (future feature)"</code>: subtle earcons for command success, error buzz, screensaver entry. <strong>(c)</strong> Ship <code>play</code> (or <code>sonify</code>) — a stdin-accepting command that maps text to melody, so <code>cat blog/*.md | play</code> performs a post and <code>ls -la | play</code> chords a directory; one new command instantly composes with the 39 stdin-capable commands. The same service later powers the modem handshake, numbers-station static, and any future game for free.</dd>
+    <dt>Axis</dt><dd>ambient-and-sensory</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> the settings checkbox string <code>"Sound Effects (future feature)"</code> was verified verbatim (<code>SettingsUI.ts:118</code>), with the <code>sound-effects</code> setting persisted and nothing outside Tetris consuming it — the codebase admits this gap in a user-facing string. Verifier correction folded in: <code>SoundFX.tone()</code> is <code>private</code> and bound to the 6-method <code>GameSound</code> interface (<code>SoundFX.ts:107</code>), so this is an extract-and-expose refactor, not pure reuse. Pipe substrate verified: the dispatcher passes <code>result.output</code> as stdin down the chain.</dd>
+    <dt>Rationale</dt>
+    <dd>Sound is the one sensory channel the site owns machinery for and doesn't use — the grounding's flagged gap ("sound is game-isolated"). The pipe integration is what elevates it beyond "add bleeps": <code>| play</code> is the composable-joy move (<code>fortune | cowsay | lolcat</code> energy) native to this site's actual differentiator, its piping architecture. And it honors a promise the UI already makes.</dd>
+    <dt>Downsides</dt>
+    <dd>Terminal earcons are taste-risky in a professional context — default-off and subtle is non-negotiable. Browsers require a user gesture before AudioContext starts (fine for typed commands, matters for ambient uses). The extraction refactor touches a well-tested game; keep the <code>GameSound</code> interface intact and implement it atop the new service.</dd>
+    <dt>Confidence</dt><dd>80%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+</article>
+
+<article class="idea" id="idea-6">
+  <div class="idea-head"><span class="rank">6</span><h3>Dead Drops: visitor-to-visitor messages smuggled in URL fragments</h3></div>
+  <div class="chips"><span class="chip axis">real-world-tricks</span><span class="chip conf">Conf 80%</span><span class="chip cx">Cx Medium</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>A <code>stash</code> command, geocaching-style: <code>stash leave "message" at ~/park/oak-tree</code> compresses and encodes the note into a URL fragment and hands back a share link. Anyone opening that link finds a file quietly materialized at those "coordinates" in <em>their</em> virtual filesystem, and can sign a local logbook (<code>stash log</code>). The fragment never reaches any server — GitHub Pages logs stay empty; the payload rides entirely client-side. Visitors smuggle messages to each other <em>through</em> a static site, with the site as terrain rather than sender.</dd>
+    <dt>Axis</dt><dd>real-world-tricks</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> verified — <code>location.hash</code> appears nowhere in <code>src/</code>; the Router reads only <code>pathname</code> and <code>search</code>, so the fragment is unclaimed real estate, and fragments are by spec never sent to the server. <code>external:</code> geocaching's terrain/cache split; the Whimsical Web finding that guestbooks and signable artifacts are what get personal sites curated — this is the guestbook problem solved with zero backend.</dd>
+    <dt>Rationale</dt>
+    <dd>The only mechanism on a backendless site by which visitors can leave something for other visitors — and every stash link is organic distribution, because the message can't be read without visiting the terminal. The delight mechanic <em>is</em> the referral mechanic. It's also honest engineering the audience will appreciate: same-URL messaging is a real technique (excalidraw share links), demonstrated in miniature.</dd>
+    <dt>Downsides</dt>
+    <dd>Fragments comfortably carry short notes, not essays — enforce a size cap with a friendly error. Stash content is untrusted input: run it through the existing escape/DOMPurify layers and render as plain text only. Without any shared index, drops are only discoverable via shared links — that's the point, but expectations need setting.</dd>
+    <dt>Confidence</dt><dd>80%</dd>
+    <dt>Complexity</dt><dd>Medium (low-medium)</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 640 130" role="img" aria-label="Dead drop flow">
+      <rect x="15" y="30" width="165" height="56" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="32" y="52" fill="#d6dde5" font-size="12" font-family="monospace">Visitor A</text>
+      <text x="32" y="70" fill="#7ee8a5" font-size="11" font-family="monospace">$ stash leave "hi"</text>
+      <line x1="180" y1="58" x2="240" y2="58" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="245" y="30" width="180" height="56" rx="8" fill="rgba(227,179,65,0.10)" stroke="#e3b341"/>
+      <text x="262" y="52" fill="#e3b341" font-size="12" font-family="monospace">…/#dGhlIHNlY3JldA</text>
+      <text x="262" y="70" fill="#8b949e" font-size="11" font-family="monospace">payload in the fragment</text>
+      <line x1="425" y1="58" x2="485" y2="58" stroke="#8b949e" stroke-width="1.5"/>
+      <rect x="490" y="30" width="140" height="56" rx="8" fill="#1c2430" stroke="#30363d"/>
+      <text x="507" y="52" fill="#d6dde5" font-size="12" font-family="monospace">Visitor B</text>
+      <text x="507" y="70" fill="#79c0ff" font-size="11" font-family="monospace">file appears in VFS</text>
+      <text x="322" y="115" fill="#8b949e" font-size="11" font-family="monospace" text-anchor="middle">the # fragment never leaves the browser — the server (and its logs) never see it</text>
+    </svg>
+    <figcaption>Illustrative only — the site is terrain; the link is the cache.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="idea-7">
+  <div class="idea-head"><span class="rank">7</span><h3>Arcade Soul for Polar Tetris: fictional rivals + ghost replay</h3></div>
+  <div class="chips"><span class="chip axis">games-and-toys</span><span class="chip conf">Conf 90%</span><span class="chip cx">Cx Low</span></div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Give the site's biggest sunk investment an arcade heart. Replace the single high-score integer with a proper table seeded by five fictional rivals whose three-letter initials carry lore (<code>RUT</code> — the root user, whose score nods to the <code>.bash_history</code> force-push/reflog incident); prompt for your initials arcade-style when you crack the board; add a <code>highscores</code> command. Phase two: record your best run's inputs and replay it as a translucent ghost alongside the live board — the engine's injectable seeded RNG makes deterministic replay a natural fit. Beating <code>RUT</code> can leave a quiet acknowledgment in <code>/root/notes.txt</code>.</dd>
+    <dt>Axis</dt><dd>games-and-toys</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> verified — the high score is a single <code>number</code> under one localStorage key today, and the verifier found the replay mechanism is <em>stronger</em> than originally claimed: <code>PolarTetrisGame</code> already accepts an injectable RNG (<code>options.random ?? Math.random</code>, <code>PolarTetrisGame.ts:297</code>), which is exactly what deterministic ghost replay needs. The <code>RUT</code> lore hook is real (<code>FileSystemInitializer.ts:169-186</code>). <code>external:</code> arcade factory-default scoreboards — an empty leaderboard motivates nobody; ghost racing (Mario Kart staff ghosts) as the proven single-player rival mechanic.</dd>
+    <dt>Rationale</dt>
+    <dd>Cheapest delight-to-effort ratio on the list: the rivals table converts "neat, a Tetris clone" into "I need three more games to beat RUT," and it cross-links the game to the easter-egg lore so the site's two best subsystems finally acknowledge each other. The ghost phase turns a leaderboard-of-one into a race without any network. A natural first ship while the bigger bets are designed.</dd>
+    <dt>Downsides</dt>
+    <dd>High-score schema migration (single int → table) needs a graceful upgrade path for existing visitors. Ghost replay requires recording input timelines and locking the RNG seed per run — modest engine surgery, correctly deferred to phase two. Rival scores need tuning so <code>RUT</code> is beatable but not trivial.</dd>
+    <dt>Confidence</dt><dd>90%</dd>
+    <dt>Complexity</dt><dd>Low (rivals table); Medium with ghost replay</dd>
+  </dl>
+</article>
+
+<h2 id="rejection-summary">Rejection Summary</h2>
+<p>44 raw ideas merged to 29 clusters + 5 syntheses; a fresh-context verifier spot-checked 16 load-bearing claims against the repo. All five axes have survivors — no coverage gaps. Cuts and reasons:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>Idea</th><th>Reason rejected</th></tr></thead>
+  <tbody>
+    <tr><td>5</td><td>Typos-as-treasure (<code>sl</code> train, did-you-mean, corrupted variants)</td><td>Sound and cheap, but the most-imitated easter egg in the genre — cut on novelty in the stricter pass; worth doing anytime as a small add-on.</td></tr>
+    <tr><td>15</td><td>Braille sub-cell demoscene pack (donut/plasma/fire)</td><td>Strong near-miss and the best pure engineering flex; cut for survivor-set balance — games axis served at lower cost by Arcade Soul. Revisit if a "flex" slot opens.</td></tr>
+    <tr><td>23</td><td>Numbers station (date-seeded broadcast + book cipher)</td><td>High ceiling, but competes head-on with the Process World as the site's mystery engine — one mystery at a time.</td></tr>
+    <tr><td>29</td><td>Single-user rescue mode (repair a broken boot)</td><td>Strong endgame concept with whole-mode blast radius; premature before the discovery layer it would crown.</td></tr>
+    <tr><td>11/S4</td><td>Ghost session / <code>/var/log/dreams</code> idle self-play</td><td>Verifier: screensavers only dispatch canvas/HTML animations today — driving real commands while idle is a materially larger mechanism than claimed.</td></tr>
+    <tr><td>14</td><td>Generic game/toy shell</td><td>Verifier: Game of Life uses a separate architecture GameController wouldn't unify; shell-first is infra without a committed second game.</td></tr>
+    <tr><td>16</td><td>World-state event bus for combinatorial secrets</td><td>Overlaps the prior doc's excluded achievements idea (#6) in function; infra-first without a consumer.</td></tr>
+    <tr><td>18</td><td>Shared signals layer (site-signals.json)</td><td>Self-flagged and confirmed: adjacent to the prior doc's build-telemetry idea (#3).</td></tr>
+    <tr><td>6</td><td><code>fortune | cowsay | lolcat</code></td><td>Genuine gap, but below the ambition floor standalone — natural early content for the command surface (or the Fake Network's <code>fortune.net</code>).</td></tr>
+    <tr><td>7</td><td>Draw-your-own Game of Life</td><td>Nice tactical fix (no click-to-seed exists; presets do), below meeting-test as a standalone direction.</td></tr>
+    <tr><td>10</td><td>Failed <code>sudo</code> drops a breadcrumb</td><td>Good polish; folds naturally into the discovery layer rather than standing alone.</td></tr>
+    <tr><td>12</td><td><code>speak</code> (SpeechSynthesis pipe)</td><td>Feasible and CSP-free, but marginal meeting-test; browser voice quality is an embarrassment risk.</td></tr>
+    <tr><td>13</td><td><code>whoami</code> guesses the visitor</td><td>Enhancement of an existing command (verifier note), tone-risky; below the floor.</td></tr>
+    <tr><td>17</td><td>Command macro recorder</td><td>Sound mechanics, but low visitor-facing delight; a product-identity question without a pressing payoff.</td></tr>
+    <tr><td>19</td><td>Toy <code>cc</code> + <code>/usr/src</code> museum</td><td>Distinctive, but hinges on a new executable-file VFS primitive; cut in the stricter pass — strong future host/content for the Fake Network.</td></tr>
+    <tr><td>22</td><td>Conditions board (circadian themes, moon-phase prompt)</td><td>Sound (must stay algorithmic — CSP blocks weather APIs); lost the ambient slot to the Sound Stack's higher leverage.</td></tr>
+    <tr><td>25</td><td>Output redirection (<code>&gt;</code>) + persistent guest home</td><td>Two sizeable features bundled; more shell infrastructure than fun. Revisit if Dead Drops proves appetite for visitor persistence.</td></tr>
+    <tr><td>26</td><td><code>useradd</code> + <code>last</code> visitor identity</td><td>Coherent, but strongest as part of a resident-identity bundle (S3) that's too large to rank as one idea.</td></tr>
+    <tr><td>27</td><td><code>adventure</code> — the VFS as a text-adventure world</td><td>Highest content-authoring commitment on the list; scope risk. The Fake Network delivers world-building at lower per-room cost.</td></tr>
+    <tr><td>28</td><td><code>stty 1200</code> dial-up mode with modem handshake</td><td>Delightful, but depends on the Sound Stack's public tone API — sequence it as a follow-on.</td></tr>
+    <tr><td>S3</td><td>Resident identity stack (redirection + useradd + dead drops)</td><td>Each piece verified individually, but as a bundle it's a roadmap, not an idea; Dead Drops survives as its sharpest slice.</td></tr>
+    <tr><td>4</td><td>Real <code>ps</code>/<code>top</code>/<code>kill</code> standalone</td><td>Not rejected — absorbed as layer (a) of survivor #1.</td></tr>
+    <tr><td>8/21</td><td>Ghost race; rivals table (as separate ideas)</td><td>Merged into survivor #7 (Arcade Soul).</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer class="composition-signal">Composed 2026-07-11 by ce-ideate (run ff4bcc14) from repo grounding of darinc/darinchambers.com + 5 evidence dossiers + external research · fresh-context basis verification: 16 in-repo spot-checks</footer>
+
+</div>
+</body>
+</html>

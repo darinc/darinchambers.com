@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.0] - 2026-07-12
+
+### Changed
+- Renamed the short-form content type from `notes` to `posts` — the command, content directory, and route are all now `posts`
+
+### Added
+- `dc-blog`, `dc-post`, `dc-portfolio`, and `dc-mine-career` content-authoring skills for drafting site content in Darin's voice
+
+### Removed
+- Superseded `new-post` and `mine-career` skills (replaced by the `dc-*` equivalents)
+
 ## [0.31.1] - 2026-07-10
 
 ### Added

@@ -1,7 +1,7 @@
 /**
  * Content collection command factory.
  *
- * `blog` and `notes` are the same command with different labels, parsers, and
+ * `blog` and `posts` are the same command with different labels, parsers, and
  * formatters: list newest-first, list/filter by tag, and open one item by id or
  * number. This factory holds that one flow; each command supplies a small config.
  *
@@ -34,15 +34,15 @@ export interface ContentCommandConfig<T extends ContentItem> {
   emptyMessage: string;
   /** H1 heading for the empty + listing views (e.g. "Blog"). */
   heading: string;
-  /** H1 heading for the tag list (e.g. "Blog Tags" / "Note Tags"). */
+  /** H1 heading for the tag list (e.g. "Blog Tags" / "Post Tags"). */
   tagsHeading: string;
   /** Singular noun for tag counts, e.g. "post" -> "(3 posts)". */
   countNoun: string;
-  /** Plural noun for "list all <x>" / "see all <x>", e.g. "posts" / "notes". */
+  /** Plural noun for "list all <x>" / "see all <x>", e.g. "blog posts" / "posts". */
   pluralNoun: string;
-  /** Label in the not-found message, e.g. "Blog post" / "Note". */
+  /** Label in the not-found message, e.g. "Blog post" / "Post". */
   notFoundLabel: string;
-  /** Plural collection label for the no-results message, e.g. "blog posts" / "notes". */
+  /** Plural collection label for the no-results message, e.g. "blog posts" / "posts". */
   filterMissLabel: string;
   parse: (filename: string, content: string) => T;
   formatList: (items: T[], filterTag?: string) => string;

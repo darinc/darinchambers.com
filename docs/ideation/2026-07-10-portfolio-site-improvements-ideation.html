@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideation: Portfolio Site Improvements</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --fg: #1f2428;
+    --muted: #5c6670;
+    --accent: #0b7261;
+    --accent-soft: #e3f2ee;
+    --accent-text: #08574a;
+    --warn-soft: #fdf3e4;
+    --warn-text: #8a5a12;
+    --card-border: #dde2e6;
+    --card-bg: #ffffff;
+    --code-bg: #eef1f3;
+    --term-bg: #10151a;
+    --term-fg: #9fe8c6;
+    --term-dim: #5b7a6c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  .page {
+    max-width: 900px;
+    margin-inline: auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  p, li, dd { max-width: 72ch; }
+  h1 { font-size: 1.7rem; margin: 0.2rem 0 0.4rem; letter-spacing: -0.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 0.8rem; border-bottom: 1px solid var(--card-border); padding-bottom: 0.35rem; }
+  h3 { font-size: 1.02rem; margin: 0 0 0.4rem; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
+  code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+  a { color: var(--accent); }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-text); font-weight: 600;
+  }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem;
+    font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0;
+  }
+  .meta-strip strong { color: var(--fg); font-weight: 600; }
+  .stats {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.4rem 0 0;
+  }
+  .stat {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 0.5rem 0.9rem; font-size: 0.85rem; color: var(--muted);
+  }
+  .stat b { display: block; font-size: 1.15rem; color: var(--fg); }
+  ul.axes { padding-left: 1.2rem; }
+  ul.axes li { margin: 0.25rem 0; }
+  ul.jump { padding-left: 1.2rem; font-size: 0.92rem; }
+  ul.jump li { margin: 0.2rem 0; }
+  article.idea {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px;
+    padding: 1.1rem 1.3rem; margin: 1.1rem 0;
+  }
+  .idea-head { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+  .idchip {
+    background: var(--accent-soft); color: var(--accent-text);
+    border-radius: 999px; padding: 0.1rem 0.65rem; font-weight: 700; font-size: 0.85rem;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-left: auto; }
+  .chip {
+    border-radius: 999px; padding: 0.1rem 0.65rem; font-size: 0.76rem; font-weight: 600;
+    background: var(--code-bg); color: var(--muted);
+  }
+  .chip.conf-high { background: var(--accent-soft); color: var(--accent-text); }
+  .chip.conf-med  { background: var(--warn-soft); color: var(--warn-text); }
+  dl.fields { margin: 0.8rem 0 0; }
+  dl.fields dt {
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-top: 0.7rem;
+  }
+  dl.fields dd { margin: 0.15rem 0 0; }
+  .term {
+    background: var(--term-bg); color: var(--term-fg); border-radius: 8px;
+    padding: 0.8rem 1rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8rem; line-height: 1.5; overflow-x: auto; margin: 0.8rem 0 0;
+    max-width: 100%;
+  }
+  .term .dim { color: var(--term-dim); }
+  .term .p { color: #d8f6e8; }
+  figure { margin: 1rem 0 0; }
+  figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+  th { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  footer.composition-signal {
+    margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--card-border);
+    font-size: 0.78rem; color: var(--muted);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181c; --fg: #e4e9ec; --muted: #98a4ad;
+      --accent: #4cc9ae; --accent-soft: #10352d; --accent-text: #7fdec8;
+      --warn-soft: #3a2d13; --warn-text: #e0b565;
+      --card-border: #2b333a; --card-bg: #1b2126; --code-bg: #242c33;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<span class="eyebrow">Ideation</span>
+<h1>Portfolio Site Improvements</h1>
+<div class="meta-strip">
+  <span><strong>Date:</strong> 2026-07-10</span>
+  <span><strong>Topic:</strong> <span class="mono">portfolio-site-improvements</span></span>
+  <span><strong>Mode:</strong> repo-grounded</span>
+</div>
+<p style="color:var(--muted); margin-top:0.6rem;"><strong>Focus:</strong> open-ended — "Let's think about this portfolio website, what might be some good ideas to improve on it."</p>
+
+<div class="stats">
+  <div class="stat"><b>46</b> raw ideas</div>
+  <div class="stat"><b>24 + 4</b> deduped + syntheses</div>
+  <div class="stat"><b>7</b> survivors</div>
+  <div class="stat"><b>5 / 5</b> axes covered</div>
+</div>
+
+<section id="grounding-context">
+<h2>Grounding Context</h2>
+<p><strong>Codebase context.</strong> darinchambers.com is a terminal-inspired portfolio in vanilla TypeScript + Vite on GitHub Pages: a virtual file system, 42 commands with piping/aliases/env vars, 6 themes, screensavers, an easter-egg Tetris game, ~125KB gzipped, 90%+ test coverage, and multi-layer XSS protection with a build-time CSP meta tag. Content is 4 blog posts and 1 portfolio project in markdown, auto-discovered via Vite glob; <code>scripts/prerender.js</code> prerenders 11 routes with per-page OG/Twitter/canonical/JSON-LD. Strategy (GUIDE.md): an immersive terminal that showcases 30 years of AI/software engineering expertise — "value proposition understood in 30 seconds," memorable and shareable, whimsy balanced with professionalism.</p>
+<p><strong>Key evidence found this run.</strong> Only 3 of 42 commands use real-time values; the CSP locks <code>connect-src</code> to same-origin; the version number is never injected into the build. There is zero subscriber infrastructure (no RSS, newsletter, analytics, or share affordances) despite solid prerendering. Every route already ships fully rendered article HTML — hidden behind <code>aria-hidden="true"</code> for bots only. Tab completion is silent on multi-match; <code>man</code>'s SEE ALSO is hardcoded to <code>['help','which']</code>; the welcome message states no value proposition. The delight layer (3 nested easter eggs, 2 hidden files, 2 games) has no in-terminal discovery path. External research: the terminal-portfolio genre is crowded but shallow (this site already exceeds it on depth); differentiators that prior art lacks are live data, AI Q&A, and presence; hiring managers reward written context over gimmicks. No <code>docs/solutions/</code> institutional learnings exist; no prior ideation docs.</p>
+</section>
+
+<section id="topic-axes">
+<h2>Topic Axes</h2>
+<ul class="axes">
+  <li><strong>first-run-discoverability</strong> — first-visit experience, learning the command surface, the 30-second value proposition</li>
+  <li><strong>content-reach</strong> — blog/portfolio prose depth, feeds, syndication, SEO/OG, subscriber infrastructure</li>
+  <li><strong>escape-hatch-a11y</strong> — non-terminal visitors, mobile, accessibility</li>
+  <li><strong>live-data</strong> — commands backed by real, dynamic data</li>
+  <li><strong>delight-discovery</strong> — easter eggs, themes, games, layered discovery</li>
+</ul>
+</section>
+
+<section id="ranked-ideas">
+<h2>Ranked Ideas</h2>
+<ul class="jump">
+  <li><a href="#i1">1. The First-10-Seconds Funnel</a></li>
+  <li><a href="#i2">2. <code>cat /usr/bin/*</code> Returns the Real Source</a></li>
+  <li><a href="#i3">3. Build-Time Telemetry: a Terminal That Knows Its Own Vitals</a></li>
+  <li><a href="#i4">4. Reader Mode from the Prerendered HTML You Already Ship</a></li>
+  <li><a href="#i5">5. RSS/Atom Feed + an In-Fiction <code>subscribe</code> Command</a></li>
+  <li><a href="#i6">6. Achievements Journal with Earned Hints</a></li>
+  <li><a href="#i7">7. Command Metadata Single Source of Truth</a></li>
+</ul>
+
+<article class="idea" id="i1">
+  <div class="idea-head">
+    <span class="idchip">1</span>
+    <h3>The First-10-Seconds Funnel: motd + attract mode + the shell as tutor</h3>
+    <div class="chips"><span class="chip">first-run-discoverability</span><span class="chip conf-high">Conf 85%</span><span class="chip">Cx Medium</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>A three-part overhaul of the moments where visitors are won or lost, packaged as one coherent funnel. <strong>(a) motd:</strong> replace the generic welcome ("Type 'help' to see all commands…") with a Unix-authentic login block that <em>is</em> the pitch — one line of who/what ("30 years shipping AI &amp; software engineering"), one live line (latest post title, real last-deploy date), one next action — plus a <code>tldr</code> command. <strong>(b) Attract mode:</strong> a <code>demo</code> command that ghost-types a real 30-second session (about → portfolio highlight → easter-egg tease), registered as a screensaver type so the idle terminal demos itself like an arcade cabinet, and offered in the welcome for hesitant visitors. <strong>(c) Shell as tutor:</strong> bash-faithful double-Tab candidate listing, "did you mean…?" on typos, and <code>apropos</code> — so the interface itself teaches, without breaking immersion.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>src/main.ts:329-331</code> — the entire welcome names four commands and states zero value proposition, against GUIDE.md's own metric "visitors understand my unique value proposition within 30 seconds." <code>ScreensaverManager.ts:124</code> already executes screensavers as plain commands (<code>void this.terminal.executeCommand(screensaverCommand, false)</code>), so a demo reel is one new command plus one entry in <code>validTypes = ['matrix','life']</code>. <code>TerminalInput.ts:84-95</code> — multi-match Tab silently extends the common prefix and never lists candidates; <code>CommandDispatcher.getCommands()</code> exists and is unused for this. All three quotes verified in-repo by an independent pass.</dd>
+    <dt>Rationale</dt>
+    <dd>The site's north-star metric currently depends on the visitor choosing the right first command. This package makes every early moment owner-controlled: the first screen states the value, hesitation triggers a self-playing demo, and confused typing gets rescued by authentic shell behavior. The verification pass rated this composition the strongest single deliverable in the set — each part is individually cheap and they compound.</dd>
+    <dt>Downsides</dt>
+    <dd>The demo/playback engine is new UI machinery that needs reduced-motion handling and interruption-on-keypress; motd copy is a positioning decision, not a code decision, and needs Darin's own words; three sub-features invite scope creep if not shipped as thin slices.</dd>
+    <dt>Confidence</dt><dd>85%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 760 150" role="img" aria-label="Funnel: three visitor moments each get a mechanism" style="max-width:100%; height:auto;">
+      <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5c6670"/></marker></defs>
+      <rect x="10" y="18" width="220" height="52" rx="8" fill="#e3f2ee" stroke="#0b7261"/>
+      <text x="120" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#08574a">arrives, reads</text>
+      <text x="120" y="58" text-anchor="middle" font-size="11" fill="#08574a">motd states the value prop</text>
+      <rect x="270" y="18" width="220" height="52" rx="8" fill="#e3f2ee" stroke="#0b7261"/>
+      <text x="380" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#08574a">hesitates, idle</text>
+      <text x="380" y="58" text-anchor="middle" font-size="11" fill="#08574a">attract mode plays a demo</text>
+      <rect x="530" y="18" width="220" height="52" rx="8" fill="#e3f2ee" stroke="#0b7261"/>
+      <text x="640" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#08574a">types, fumbles</text>
+      <text x="640" y="58" text-anchor="middle" font-size="11" fill="#08574a">Tab listing + did-you-mean</text>
+      <line x1="230" y1="44" x2="266" y2="44" stroke="#5c6670" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="490" y1="44" x2="526" y2="44" stroke="#5c6670" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="380" y1="70" x2="380" y2="102" stroke="#5c6670" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="255" y="106" width="250" height="34" rx="8" fill="#fff" stroke="#0b7261" stroke-dasharray="4 3"/>
+      <text x="380" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#08574a">engaged visitor, inside 30s</text>
+    </svg>
+    <figcaption>Illustrative only — each visitor moment that currently leaks gets its own mechanism.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="i2">
+  <div class="idea-head">
+    <span class="idchip">2</span>
+    <h3><code>cat /usr/bin/*</code> Returns the Real Source</h3>
+    <div class="chips"><span class="chip">delight-discovery</span><span class="chip conf-high">Conf 80%</span><span class="chip">Cx Low</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Every <code>/usr/bin</code> entry in the virtual filesystem is currently a placeholder string — the one visitor curious enough to <code>cat</code> a binary hits cardboard. Use Vite <code>?raw</code> imports to put each command's actual TypeScript implementation into its VFS node, so <code>cat /usr/bin/ls | render</code> shows the genuine, syntax-highlighted source of the command you just ran. The site becomes explorable source code — the deepest possible version of "the medium is the message."</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>src/utils/fs/FileSystemInitializer.ts:363</code> — <code>bin.children!.set('help', this.createFileNode('help', '[Core command: help]'))</code>; every binary is a bracketed placeholder. Verified in-repo. Vite <code>?raw</code> imports are already the pattern used for content loading.</dd>
+    <dt>Rationale</dt>
+    <dd>The exact audience this site targets — senior engineers and technical hiring managers — is the audience most likely to <code>cat</code> a binary. Today that moment breaks the illusion; it could instead be the single most impressive discovery on the site, proving the "real virtual filesystem" claim with zero new UI. The verification pass ranked this the strongest idea in the set: cheapest, most on-brand, directly evidences the engineering-craft claim.</dd>
+    <dt>Downsides</dt>
+    <dd>Bundle-size cost of shipping source text (mitigable with lazy <code>?raw</code> chunks or including only a curated subset); source must be presentable — internal comments become public copy.</dd>
+    <dt>Confidence</dt><dd>80%</dd>
+    <dt>Complexity</dt><dd>Low</dd>
+  </dl>
+  <div class="term" role="img" aria-label="Terminal before and after example">
+<span class="p">guest@darinchambers.com:~$</span> cat /usr/bin/ls
+<span class="dim">[Core command: ls]                    &larr; today: cardboard</span>
+
+<span class="p">guest@darinchambers.com:~$</span> cat /usr/bin/ls
+<span class="dim">// after: the real thing</span>
+export const lsCommand: Command = {
+  name: 'ls',
+  description: 'List directory contents',
+  execute: (args, context) =&gt; { ... }
+}
+  </div>
+</article>
+
+<article class="idea" id="i3">
+  <div class="idea-head">
+    <span class="idchip">3</span>
+    <h3>Build-Time Telemetry: a Terminal That Knows Its Own Vitals</h3>
+    <div class="chips"><span class="chip">live-data</span><span class="chip conf-high">Conf 90%</span><span class="chip">Cx Low</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Inject real build metadata at build time via a Vite <code>define</code> block — git commit hash, build timestamp, package version, test count, coverage percentage, gzip size — and surface it through <code>uname -a</code>, an upgraded <code>version</code>, and a discoverable <code>/etc/build.nfo</code> with demoscene-style ASCII framing. "1,200 tests · 90% coverage · built 2h ago from <code>a1b2c3d</code>" is a resume line no prose paragraph matches. No CSP change, no backend, no runtime fetch.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>vite.config.ts</code> has no <code>define</code> block (verified — only <code>build</code> and <code>server</code> keys); <code>package.json:3</code> version <code>0.31.0</code> is never injected anywhere user-visible; the live-data dossier confirms "no build metadata embedded in runtime." <code>external:</code> the standout terminal-portfolio prior art queried live metrics of the author's real servers — the terminal as an operational window, not a themed skin.</dd>
+    <dt>Rationale</dt>
+    <dd>GUIDE.md's thesis is "the medium is the message," yet the medium currently can't state a single true fact about itself, and 37 of 42 commands serve hardcoded content. Build-time injection is the one live-data channel that costs nothing architecturally, and it weaponizes genuinely elite stats (strict TS, 60+ test files, 90%+ coverage) that today live only in documentation. It also gives the owner deploy verification — open the site, run <code>version</code>, see whether the push landed.</dd>
+    <dt>Downsides</dt>
+    <dd>Stats must be computed honestly at build (test count/coverage require running the suite or reading a report in CI); "built 2h ago" goes stale on an infrequently deployed site — prefer commit + date over relative time.</dd>
+    <dt>Confidence</dt><dd>90%</dd>
+    <dt>Complexity</dt><dd>Low</dd>
+  </dl>
+</article>
+
+<article class="idea" id="i4">
+  <div class="idea-head">
+    <span class="idchip">4</span>
+    <h3>Reader Mode from the Prerendered HTML You Already Ship</h3>
+    <div class="chips"><span class="chip">escape-hatch-a11y</span><span class="chip conf-high">Conf 75%</span><span class="chip">Cx Medium</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>All 11 routes already ship fully rendered article HTML — injected as <code>&lt;section class="seo-content" aria-hidden="true"&gt;</code> that only bots ever see. Surface it: a visible "view as plain page" affordance (nav item, a <code>reader</code> command, and a <code>?reader=1</code> URL parameter) swaps the terminal chrome for readable, styled prose. The spectrum runs from a modest toggle to the full inversion — content visible by default with the terminal hydrating over it, making the site genuinely work with JS disabled.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>scripts/prerender.js:238</code> injects the content <code>aria-hidden="true"</code> (verified); <code>.seo-content</code> is styled in CSS but never referenced in <code>src/</code>; the a11y dossier: "prerendered content exists but not discoverable from terminal" and "terminal output treated as visual text, not semantic structure."</dd>
+    <dt>Rationale</dt>
+    <dd>The single largest a11y/mobile investment in the repo currently serves only crawlers. Exposing it closes three dossier gaps at once — screen-reader users get semantic HTML, mobile users get an alternative to soft-keyboard typing, recruiters in a hurry get prose — and the hard part (per-route rendering) shipped long ago. This subsumed the separate "mobile quick-command chips" candidate.</dd>
+    <dt>Downsides</dt>
+    <dd>A second visible presentation surface to style and maintain; the full no-JS-first inversion is a foundational rendering-order decision that touches hydration and CSP assumptions — the modest toggle version avoids most of that.</dd>
+    <dt>Confidence</dt><dd>75%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+  <figure>
+    <svg viewBox="0 0 760 130" role="img" aria-label="One prerendered asset, currently bots only, proposed to serve humans too" style="max-width:100%; height:auto;">
+      <defs><marker id="arr2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5c6670"/></marker></defs>
+      <rect x="10" y="40" width="230" height="52" rx="8" fill="#e3f2ee" stroke="#0b7261"/>
+      <text x="125" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#08574a">prerendered article HTML</text>
+      <text x="125" y="79" text-anchor="middle" font-size="11" fill="#08574a">already built, all 11 routes</text>
+      <line x1="240" y1="55" x2="392" y2="30" stroke="#5c6670" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="240" y1="78" x2="392" y2="100" stroke="#0b7261" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
+      <rect x="400" y="10" width="180" height="40" rx="8" fill="#eef1f3" stroke="#dde2e6"/>
+      <text x="490" y="34" text-anchor="middle" font-size="12" fill="#5c6670">bots (today)</text>
+      <rect x="400" y="82" width="180" height="40" rx="8" fill="#fff" stroke="#0b7261" stroke-dasharray="4 3"/>
+      <text x="490" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#08574a">humans (proposed)</text>
+      <text x="620" y="106" font-size="11" fill="#5c6670">reader / ?reader=1 / no-JS</text>
+    </svg>
+    <figcaption>Illustrative only — the asset exists; the idea is a second consumer.</figcaption>
+  </figure>
+</article>
+
+<article class="idea" id="i5">
+  <div class="idea-head">
+    <span class="idchip">5</span>
+    <h3>RSS/Atom Feed + an In-Fiction <code>subscribe</code> Command</h3>
+    <div class="chips"><span class="chip">content-reach</span><span class="chip conf-high">Conf 90%</span><span class="chip">Cx Low</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>Emit <code>feed.xml</code> at build time from <code>scripts/prerender.js</code> — which already discovers every post and parses its frontmatter — and stage it in-world: the feed appears in the VFS at <code>~/blog/feed.xml</code>, a <code>subscribe</code> command prints the URL and explains RSS in the site's voice, and prerendered pages get the <code>&lt;link rel="alternate"&gt;</code> autodiscovery tag. Optional follow-on: Buttondown's RSS-to-email keeps a newsletter option backend-free.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>scripts/prerender.js:617-664</code> — <code>generateSitemap()</code> already loops the exact <code>blogPosts</code> arrays with slug and date; the content dossier: "Zero RSS/Atom/JSON Feed (no passive subscriber reach)... No newsletter: zero email collection." <code>external:</code> the IndieWeb RSS-to-email stack is a mature, low-effort audience layer.</dd>
+    <dt>Rationale</dt>
+    <dd>"Add RSS" alone is listicle material; what sharpens it here is that the site publishes monthly into zero subscriber infrastructure while the generation machinery is already paid for — a feed is ~40 lines next to <code>generateSitemap()</code> — and the in-fiction staging (<code>subscribe</code> as a command, feed as a file) keeps the site's identity intact instead of bolting on a widget. Every future post compounds through it.</dd>
+    <dt>Downsides</dt>
+    <dd>Feed correctness details (absolute URLs, escaping, dates) need care; blog frontmatter is convention-only today — the feed work is the natural moment to add a validated frontmatter guard (a rejected-as-standalone idea that folds in here).</dd>
+    <dt>Confidence</dt><dd>90%</dd>
+    <dt>Complexity</dt><dd>Low</dd>
+  </dl>
+</article>
+
+<article class="idea" id="i6">
+  <div class="idea-head">
+    <span class="idchip">6</span>
+    <h3>Achievements Journal with Earned Hints</h3>
+    <div class="chips"><span class="chip">delight-discovery</span><span class="chip conf-med">Conf 70%</span><span class="chip">Cx Medium</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>An <code>achievements</code> command (and <code>~/.achievements</code> dotfile) that tracks discovered secrets in localStorage — the sudo unlock, <code>.secret</code>, <code>make coffee</code>, the <code>rm -rf /</code> melt, the xkcd sandwich — and shows locked slots roguelike-style: named-but-hidden entries ("???") with cryptic one-line hints. The empty slot is the hint. Optionally, after enough exploration, one subtle nudge ("psst — poke around your home directory") without spoiling payoffs.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> the delight dossier: "No in-game clues for <code>.post-it</code>, <code>make coffee</code>, or <code>rm -rf /</code>; discoverable only via exploration" — all three confirmed present in-repo — and localStorage persistence is already proven infrastructure (settings, env, aliases, history). <code>external:</code> Steam/roguelike hidden-achievement design: silhouettes drive completionism without spoilers.</dd>
+    <dt>Rationale</dt>
+    <dd>The site has an unusually deep secret layer representing real engineering investment that is currently ROI-negative — most visitors never learn it exists. A partially filled journal converts sunk delight-cost into the "memorable + shareable" strategy metric and manufactures return visits ("4/9 found, I'm coming back"), which nothing on the site currently does.</dd>
+    <dt>Downsides</dt>
+    <dd>Hint copy is a craft problem — too explicit spoils, too cryptic doesn't help; needs event hooks in each easter egg to record discovery; achievement lists can feel gamified in a way that cuts against the professional half of the whimsy/professionalism balance.</dd>
+    <dt>Confidence</dt><dd>70%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+  <div class="term" role="img" aria-label="Mock achievements command output">
+<span class="p">guest@darinchambers.com:~$</span> achievements
+  [x] first steps         &mdash; ran your first command
+  [x] tetris initiate     &mdash; found the game
+  [ ] ???                 &mdash; <span class="dim">some notes are stuck where you'd expect</span>
+  [ ] ???                 &mdash; <span class="dim">real admins read their home directory</span>
+  [ ] ???                 &mdash; <span class="dim">the most dangerous command of all</span>
+<span class="dim">  2/9 discovered &mdash; progress saved to ~/.achievements</span>
+  </div>
+</article>
+
+<article class="idea" id="i7">
+  <div class="idea-head">
+    <span class="idchip">7</span>
+    <h3>Command Metadata Single Source of Truth</h3>
+    <div class="chips"><span class="chip">first-run-discoverability</span><span class="chip conf-med">Conf 65%</span><span class="chip">Cx Medium</span></div>
+  </div>
+  <dl class="fields">
+    <dt>Description</dt>
+    <dd>One typed command-metadata registry — name, category, description, examples, related commands — that generates <code>help.md</code>'s command list, <code>man</code>'s SEE ALSO, and tab-completion hints. Today those are three independently maintained surfaces: help.md is hand-edited per CLAUDE.md's 6-step "Adding a New Command" checklist, and <code>man</code> shows the same two related commands for everything.</dd>
+    <dt>Basis</dt>
+    <dd><code>direct:</code> <code>src/commands/core/man.ts:68-69</code> — <code>const relatedCommands = ['help', 'which']</code>, a static array used for every command's SEE ALSO (verified). The repo's own precedent: <code>site.config.json</code> collapsed scattered identity values into one guarded source of truth (<code>tests/unit/site-config-integrity.test.ts</code>).</dd>
+    <dt>Rationale</dt>
+    <dd>This is the maintainability spine under ideas 1 and 6: every future command addition stops requiring synchronized edits across help.md, man, and completion, and discovery surfaces stop silently drifting (nothing today forces the hardcoded SEE ALSO to be revisited). The site already proved this exact pattern works once.</dd>
+    <dt>Downsides</dt>
+    <dd>Mostly maintainer-facing value rather than visitor-facing impact — ranked last for that reason; a registry refactor touches all 42 commands, so it's best timed alongside a user-facing discoverability change (idea 1) rather than as standalone churn.</dd>
+    <dt>Confidence</dt><dd>65%</dd>
+    <dt>Complexity</dt><dd>Medium</dd>
+  </dl>
+</article>
+</section>
+
+<section id="rejection-summary">
+<h2>Rejection Summary</h2>
+<p style="color:var(--muted); font-size:0.9rem;">46 raw ideas were deduplicated to 24 candidates plus 4 cross-cutting syntheses; an independent verification pass spot-checked every load-bearing quote against the repo (all held) and refuted or weakened the entries below. Reasons are the orchestrator's final arbitration.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Idea</th><th>Reason rejected</th></tr>
+  <tr><td>Trailheads (each blog post ends with a runnable command)</td><td>Sound, but cut at the survivor cap on the stricter pass; natural follow-on to ideas 5–6 since <code>ContentFormatter</code>'s command links make it cheap later.</td></tr>
+  <tr><td>curl-able <code>/resume.txt</code> + <code>llms.txt</code></td><td>Sound and cheap, but lower expected value than the same-axis survivors; a near-miss quick win worth revisiting.</td></tr>
+  <tr><td>Validated blog frontmatter contract</td><td>Tactical rather than directional — folds into the RSS feed work (idea 5), which needs trustworthy frontmatter anyway.</td></tr>
+  <tr><td>Build-time figlet banner from <code>siteConfig.name</code></td><td>Basis argues against it: the hand-authored banner is a deliberate, documented fork-safety decision (<code>AsciiArt.ts</code> comment).</td></tr>
+  <tr><td>Per-post dynamic OG images</td><td>Real gap, but a build-time image-generation subsystem is expensive relative to value at 5 content pieces; revisit as content volume grows.</td></tr>
+  <tr><td>Write the site itself up as portfolio entry #2; seed <code>/notes</code></td><td>Worth doing, but it is a writing task, not an engineering direction — noted as a content follow-up rather than ranked.</td></tr>
+  <tr><td>CI auto-promotion of new content</td><td>Refuted: the announcement mechanism (draft to where, via what) was never specified; not yet a buildable idea.</td></tr>
+  <tr><td>Mobile tap-to-begin + quick-command chips</td><td>Real observation, generic prescription; folded into reader mode (idea 4), which serves the same visitor better.</td></tr>
+  <tr><td>GitHub API runtime tier (<code>git log</code>, <code>uptime</code> live)</td><td>Requires loosening the deliberately strict CSP for marginal value; build-time telemetry (idea 3) captures most of the payoff free.</td></tr>
+  <tr><td>Live visitor presence (<code>who</code>/<code>w</code> via PartyKit)</td><td>Refuted: first backend dependency plus CSP relaxation is disproportionate for a low-traffic personal site.</td></tr>
+  <tr><td><code>ask</code> command (RAG over the site corpus)</td><td>Strategically on-brand but bundled two very different architectures with no cost/abuse story — better handled as a dedicated brainstorm if pursued.</td></tr>
+  <tr><td>Public analytics <code>stats</code> command (GoatCounter)</td><td>Low-ceiling gimmick; the underlying "measure anything at all" need is real but doesn't rank.</td></tr>
+  <tr><td><code>adduser</code> persistent visitor accounts</td><td>Mechanism is real (localStorage + <code>sudo su</code> user-switching exist), but a large surface increase for marginal visitor value.</td></tr>
+  <tr><td><code>boot --for-real</code> (v86 WebAssembly Linux)</td><td>Refuted: shipping an x86 emulator conflicts with the project's own lean-bundle ethos; novelty for its own sake.</td></tr>
+  <tr><td>Data-driven theme registry for community themes</td><td>Sound refactor, but community-theme demand is unproven for a personal site.</td></tr>
+  <tr><td>Synthesis: "one prerender pass, five outputs"</td><td>A to-do list dressed as a synthesis; its strongest component (reader mode) stands alone as idea 4.</td></tr>
+  <tr><td>Synthesis: "trailheads close the loop with achievements"</td><td>The coupling was asserted, not evidenced; components handled separately.</td></tr>
+</table>
+</div>
+<p style="color:var(--muted); font-size:0.9rem;">Axis coverage: all five axes have at least one survivor — no coverage gaps.</p>
+</section>
+
+<footer class="composition-signal">Composed 2026-07-10T14:42Z by ce-ideate from the session prompt "Let's think about this portfolio website, what might be some good ideas to improve on it." — grounding: repo scan, 5 evidence dossiers, external web research; verification: independent fresh-context pass.</footer>
+
+</div>
+</body>
+</html>

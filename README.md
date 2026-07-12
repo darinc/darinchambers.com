@@ -95,7 +95,7 @@ Run `help` for the full list, or `man <command>` for details on any single comma
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **Core**        | `help`, `clear`, `alias`, `date`, `echo`, `env`, `exit`, `export`, `history`, `man`, `render`, `sudo`, `unalias`, `which`, `whoami` |
 | **File System** | `cat`, `cd`, `ls`, `mkdir`, `pwd`, `rm`, `rmdir`, `tree`                                                                            |
-| **Content**     | `about`, `blog`, `changelog`, `contact`, `games`, `notes`, `portfolio`, `settings`                                                  |
+| **Content**     | `about`, `blog`, `changelog`, `contact`, `games`, `portfolio`, `posts`, `settings`                                                  |
 | **Novelty**     | `boot`, `bsod`, `ddate`, `figlet`, `life`, `lolcat`, `make`, `matrix`, `polartetris`, `reboot`, `shutdown`                          |
 
 ## Try These
@@ -153,7 +153,7 @@ Want your own terminal portfolio? Fork the repo, then:
 
 ```bash
 pnpm install
-pnpm reset-content     # clear the example posts, notes, and projects
+pnpm reset-content     # clear the example blog posts, posts, and projects
 ```
 
 Then edit one file — `src/site.config.json` — to swap in your name, terminal username, domain, socials, and tagline. See [TEMPLATE.md](TEMPLATE.md) for the full guide, including the short list of values (icons, DNS/npm metadata) that live outside the config.
