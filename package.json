@@ -68,7 +68,7 @@
     "vitest": "^4.1.8"
   },
   "dependencies": {
-    "dompurify": "^3.4.11",
+    "dompurify": "^3.4.13",
     "figlet": "^1.11.0",
     "marked": "^18.0.5"
   }
