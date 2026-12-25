@@ -131,12 +131,12 @@ export class FileSystemService implements IFileSystem {
 
   isDirectory(path: string): boolean {
     const node = this.getNode(path);
-    return node !== null && node.type === 'directory';
+    return node?.type === 'directory';
   }
 
   isFile(path: string): boolean {
     const node = this.getNode(path);
-    return node !== null && node.type === 'file';
+    return node?.type === 'file';
   }
 
   writeFile(path: string, content: string): void {
